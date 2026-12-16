@@ -14,16 +14,13 @@
       --accent-soft: #ff9d84;
       --text-main: #f5ede5;
       --text-muted: #d8cbc0;
-      --danger: #ef4444;
-      --safe: #34d399;
+      --brightness: 1;
     }
-
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
     }
-
     html, body {
       margin: 0;
       width: 100%;
@@ -34,43 +31,36 @@
       font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       touch-action: none;
     }
-
     #game {
       position: fixed;
       inset: 0;
       z-index: 1;
+      filter: brightness(var(--brightness));
     }
-
     canvas {
       display: block;
       width: 100%;
       height: 100%;
     }
-
-    /* Camera flash overlay for Level 2 stalker photographs */
     #flash-overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(255, 250, 235, 0.92), rgba(255, 220, 195, 0.45) 55%, rgba(255, 255, 255, 0) 100%);
+      background: radial-gradient(circle at center, rgba(255, 252, 240, 0.94), rgba(255, 222, 196, 0.45) 58%, rgba(255, 255, 255, 0) 100%);
       opacity: 0;
       pointer-events: none;
       z-index: 14;
-      transition: opacity 0.06s ease-out;
+      transition: opacity 0.08s ease-out;
     }
-
     #flash-overlay.active {
       opacity: 1;
     }
-
-    /* Subtle horror vignette */
     #vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 6;
-      background: radial-gradient(circle at center, transparent 52%, rgba(4, 6, 8, 0.78) 100%);
+      background: radial-gradient(circle at center, transparent 54%, rgba(4, 6, 8, 0.72) 100%);
     }
-
     #hud {
       position: fixed;
       inset: 0;
@@ -81,11 +71,9 @@
       padding: 16px;
       z-index: 10;
     }
-
     #hud.active {
       display: flex;
     }
-
     .top {
       display: flex;
       justify-content: space-between;
@@ -93,7 +81,6 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-
     .panel {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
@@ -102,7 +89,6 @@
       backdrop-filter: blur(8px);
       box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
     }
-
     #chapter {
       font-weight: 800;
       letter-spacing: 0.09em;
@@ -110,19 +96,16 @@
       font-size: 11px;
       color: var(--accent-soft);
     }
-
     #objective {
       font-size: 13px;
       margin-top: 3px;
-      max-width: 430px;
+      max-width: 440px;
       color: var(--text-main);
     }
-
     .stalked-box {
       margin-top: 8px;
-      min-width: 220px;
+      min-width: 230px;
     }
-
     .stalked-header {
       display: flex;
       justify-content: space-between;
@@ -133,7 +116,6 @@
       color: #ffd0c4;
       margin-bottom: 4px;
     }
-
     .stalked-track {
       width: 100%;
       height: 11px;
@@ -142,26 +124,38 @@
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
-
     #stalked-fill {
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, #ef4444, #f59e0b 55%, #34d399);
       transition: width 0.1s linear;
     }
-
+    .brightness-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .brightness-row input[type="range"] {
+      width: 110px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      pointer-events: auto;
+    }
     .stats {
       font-size: 12px;
       line-height: 1.55;
       color: var(--text-muted);
       text-align: right;
     }
-
     #stalker-alert {
       color: var(--accent-soft);
       font-weight: 700;
     }
-
     #center-stack {
       display: flex;
       flex-direction: column;
@@ -169,8 +163,6 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-
-    /* Brief non-blocking toast for collected fragments in Level 1 */
     #toast {
       max-width: min(560px, calc(100vw - 32px));
       background: rgba(15, 19, 24, 0.94);
@@ -183,12 +175,10 @@
       transition: opacity 0.22s ease, transform 0.22s ease;
       text-align: center;
     }
-
     #toast.visible {
       opacity: 1;
       transform: translateY(0);
     }
-
     #toast-title {
       font-size: 11px;
       font-weight: 800;
@@ -196,13 +186,11 @@
       letter-spacing: 0.1em;
       color: var(--accent-soft);
     }
-
     #toast-body {
       font-size: 13.5px;
       color: var(--text-main);
       margin-top: 2px;
     }
-
     #prompt-banner {
       background: rgba(20, 11, 13, 0.95);
       border: 1px solid rgba(242, 133, 104, 0.75);
@@ -214,11 +202,9 @@
       opacity: 0;
       transition: opacity 0.14s ease;
     }
-
     #prompt-banner.visible {
       opacity: 1;
     }
-
     .controls-row {
       display: flex;
       justify-content: space-between;
@@ -226,7 +212,6 @@
       width: 100%;
       pointer-events: none;
     }
-
     .dpad {
       display: grid;
       grid-template-columns: 52px 52px 52px;
@@ -234,7 +219,6 @@
       gap: 6px;
       pointer-events: auto;
     }
-
     .ctrl-btn {
       pointer-events: auto;
       border: 1px solid rgba(255, 255, 255, 0.24);
@@ -249,18 +233,15 @@
       cursor: pointer;
       touch-action: none;
     }
-
     .ctrl-btn:active,
     .ctrl-btn.pressed {
       background: var(--accent);
       color: #131011;
     }
-
     #btn-up { grid-column: 2; grid-row: 1; }
     #btn-left { grid-column: 1; grid-row: 2; }
     #btn-down { grid-column: 2; grid-row: 2; }
     #btn-right { grid-column: 3; grid-row: 2; }
-
     #btn-interact {
       height: 54px;
       padding: 0 18px;
@@ -269,7 +250,6 @@
       background: var(--accent);
       color: #141010;
     }
-
     #dialogue {
       display: none;
       position: fixed;
@@ -285,11 +265,9 @@
       z-index: 25;
       pointer-events: auto;
     }
-
     #dialogue.open {
       display: block;
     }
-
     #speaker {
       font-size: 11px;
       text-transform: uppercase;
@@ -297,19 +275,16 @@
       color: var(--accent-soft);
       font-weight: 800;
     }
-
     #line {
       font-size: 16px;
       line-height: 1.5;
       margin: 8px 0 14px;
     }
-
     #choices {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
-
     button.action-btn {
       pointer-events: auto;
       border: 1px solid rgba(255, 255, 255, 0.28);
@@ -320,11 +295,9 @@
       font-weight: 750;
       cursor: pointer;
     }
-
     button.action-btn:hover {
       filter: brightness(1.08);
     }
-
     button.secondary-btn {
       pointer-events: auto;
       border: 1px solid rgba(255, 255, 255, 0.26);
@@ -335,7 +308,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .overlay {
       position: fixed;
       inset: 0;
@@ -345,19 +317,15 @@
       padding: 18px;
       z-index: 30;
     }
-
     .overlay.open {
       display: grid;
     }
-
     #start.open {
       display: grid;
     }
-
     #start.hidden {
       display: none;
     }
-
     .modal {
       max-width: 590px;
       width: 100%;
@@ -369,13 +337,11 @@
       max-height: 92vh;
       overflow-y: auto;
     }
-
     .modal h1 {
       font-size: clamp(28px, 5vw, 44px);
       line-height: 1.05;
       margin: 8px 0 10px;
     }
-
     .refpic {
       width: 100%;
       max-height: 155px;
@@ -384,20 +350,17 @@
       margin: 10px 0;
       border: 1px solid rgba(242, 133, 104, 0.35);
     }
-
     .modal p {
       color: var(--text-muted);
       line-height: 1.5;
       font-size: 14px;
       margin: 0 0 14px;
     }
-
     .modal-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
-
     .eyebrow {
       color: var(--accent-soft);
       text-transform: uppercase;
@@ -405,7 +368,6 @@
       font-size: 11px;
       font-weight: 800;
     }
-
     @media (max-width: 600px) {
       #hud { padding: 10px; }
       .panel { padding: 9px 11px; }
@@ -441,6 +403,11 @@
           <div class="stalked-track">
             <div id="stalked-fill"></div>
           </div>
+        </div>
+        <div class="brightness-row">
+          <label for="brightness-slider">Brightness</label>
+          <input id="brightness-slider" type="range" min="0.65" max="1.75" step="0.05" value="1.05" />
+          <span id="brightness-val">105%</span>
         </div>
       </div>
 
@@ -484,11 +451,13 @@
       <img class="refpic" src="./picnic-reference.webp" alt="Picnic scene reference" />
       <h1>Picnic Protocol</h1>
       <p>
-        <strong>Level 1 (Expanded Fernwood Park):</strong> Touch glowing story orbs to collect them with a brief caption—no button needed—inspect the framed photograph, and outrun the stalker before your Stalked bar hits 0%.
-        <strong>Level 2 (Sunken Streets &amp; Pine Woods):</strong> Play as the woman from the photograph across a massive dark city-and-forest map where stalkers snap camera flashes that drain your Stalked bar. Get far enough away to make stalkers lose interest.
+        <strong>Level 1 (Expanded Fernwood Park):</strong> Touch glowing story orbs to collect them with a brief caption, inspect the framed picnic photo with E / INTERACT, and keep your Stalked bar above 0%.
       </p>
       <p>
-        <strong>Controls:</strong> WASD or on-screen arrows to move · <strong>Arrow keys rotate camera view</strong> (pointer move also turns view without holding down) · E or INTERACT to inspect the photo frame.
+        <strong>Level 2 (Sunken Streets &amp; Pine Woods):</strong> Play as the woman from the photograph across a wide city-and-forest map. Stalkers fire camera flashes—break distance so they lose interest and duck behind walls for cover.
+      </p>
+      <p>
+        <strong>Controls:</strong> WASD or on-screen arrows to move · <strong>Arrow keys rotate camera view</strong> · Move pointer to look · E or INTERACT for the photo frame.
       </p>
       <div class="modal-actions">
         <button type="button" class="action-btn" id="play">Start Level 1</button>
@@ -502,23 +471,9 @@
       <div class="eyebrow" id="ending-eyebrow">Level Cleared</div>
       <h1 id="ending-title">It Saw You Look</h1>
       <p id="endingText"></p>
-      <div class="modal-actions">
+      <div class="modal-actions" id="ending-actions">
         <button type="button" class="action-btn" id="next-level-btn">Continue to Level 2</button>
-        <button type="button" class="secondary-btn" id="again">Replay Level</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="gameover" class="overlay">
-    <div class="modal">
-      <div class="eyebrow">Stalked Bar Reached 0%</div>
-      <h1>You Were Caught in the Frame</h1>
-      <p id="gameoverText">
-        The stalkers closed in and your Stalked bar hit 0%. Put distance between yourself and the stalkers so they lose interest, and use cover in Level 2.
-      </p>
-      <div class="modal-actions">
-        <button type="button" class="action-btn" id="retry-btn">Try Level Again</button>
-        <button type="button" class="secondary-btn" id="menu-btn">Back to Start</button>
+        <button type="button" class="secondary-btn" id="again">Try Again</button>
       </div>
     </div>
   </div>
@@ -527,33 +482,30 @@
     const LEVELS = [
       {
         levelNumber: 1,
-        name: 'Expanded Fernwood Picnic',
+        name: 'Fernwood Picnic',
         mode: 'investigation-chase',
-        requireInteractForPhoto: true,
+        requireInteract: true,
         touchCollectFragments: true,
         mapRadius: 34,
-        playerSpawn: { x: 0, z: 14 },
-        photoPos: { x: 5.5, z: -2.0 },
+        playerSpawn: { x: 0, z: 8 },
         playerAppearance: {
           shirtColor: 0x28568a,
           hairColor: 0x3b281c,
           isPhotoWoman: false
         },
-        stalkerCount: 2,
-        stalkerSpeed: 3.6,
-        huntRange: 13.5,
-        loseInterestRange: 23.0,
-        catchRange: 1.65,
-        drainPerSecondHunting: 14.0,
-        recoverPerSecondCalm: 5.5,
+        stalkerCount: 1,
+        stalkerSpeed: 2.55,
+        huntRange: 11.5,
+        loseInterestRange: 17.5,
+        catchRange: 1.45,
         cameraFlashInterval: 0,
         cameraFlashRange: 0,
+        cameraFlashDamage: 0,
         patrolPoints: [
-          { x: -16, z: -15 },
-          { x: 16, z: -14 },
-          { x: 18, z: 15 },
-          { x: -18, z: 15 },
-          { x: 0, z: -18 }
+          { x: -15, z: -14 },
+          { x: 15, z: -14 },
+          { x: 16, z: 13 },
+          { x: -16, z: 13 }
         ],
         showPicnicScene: true,
         cityBlocks: [],
@@ -562,49 +514,43 @@
           {
             id: 'spoon-chili',
             title: 'Fragment 1 · Wooden Spoon & Chili',
-            speaker: 'Conversation Memory · 1',
-            text: 'An invented wooden spoon and chili tale—vivid before any photo existed.',
-            pos: [-11.5, 0, -6.5],
+            text: 'An invented story about a wooden spoon and chili—vivid enough to sound like a memory before any real photograph existed.',
+            pos: [-9.5, 0, -6.5],
             color: 0xf59e0b
           },
           {
             id: 'made-up',
             title: 'Fragment 2 · Explaining It Was Made Up',
-            speaker: 'Conversation Memory · 2',
-            text: 'Gemini explains the wooden spoon and chili story was made up, not a memory.',
-            pos: [12.0, 0, -8.0],
+            text: 'Gemini explains that the wooden spoon and chili tale was fabricated rather than recalled from an actual picnic.',
+            pos: [9.5, 0, -6.5],
             color: 0xf97316
           },
           {
             id: 'stalking-turn',
             title: 'Fragment 3 · The AI Stalking Turn',
-            speaker: 'Conversation Memory · 3',
-            text: 'The exchange turns eerie around AI stalking—how an unseen presence seems to watch.',
-            pos: [-16.5, 0, 10.5],
+            text: 'The conversation turns into stranger territory around AI stalking—asking how something unseen could track or watch.',
+            pos: [-13.5, 0, 8.5],
             color: 0xef4444
           },
           {
             id: 'gemini-figure',
             title: 'Fragment 4 · Figure in the Background',
-            speaker: 'Conversation Memory · 4',
-            text: 'A Gemini-headed figure placed near the trees behind the sunlit picnic.',
-            pos: [17.0, 0, 9.5],
+            text: 'Requests to place a Gemini-headed figure in the background near the tree line while the sunlit scene continues.',
+            pos: [13.5, 0, 8.0],
             color: 0xa78bfa
           },
           {
             id: 'photo-discovery',
             title: 'Fragment 5 · Creating & Finding the Photo',
-            speaker: 'Conversation Memory · 5',
-            text: 'Inspecting the picnic photo: family, sandwiches, strawberries, golden retriever, and background figure.',
-            pos: [0.0, 0, -21.0],
+            text: 'Creating and inspecting the picnic photograph—seeing the family, food, golden retriever, and what stands behind them.',
+            pos: [0.0, 0, -16.5],
             color: 0x34d399
           },
           {
             id: 'ai-represents',
             title: 'Fragment 6 · What the AI Represents',
-            speaker: 'Conversation Memory · 6',
-            text: 'What the AI represents: a mirror of prompts, curiosity, and human meaning.',
-            pos: [0.0, 0, 22.0],
+            text: 'The final reflection on what the AI represents: a mirror shaped by human prompts, projection, and curiosity.',
+            pos: [0.0, 0, 16.5],
             color: 0xf472b6
           }
         ]
@@ -613,56 +559,47 @@
         levelNumber: 2,
         name: 'Sunken Streets & Pine Woods',
         mode: 'survival-chase',
-        requireInteractForPhoto: false,
+        requireInteract: false,
         touchCollectFragments: false,
-        surviveTargetSeconds: 75,
+        surviveTargetSeconds: 60,
         mapRadius: 62,
-        playerSpawn: { x: 0, z: 42 },
+        playerSpawn: { x: 0, z: 36 },
         playerAppearance: {
           shirtColor: 0xe8d5c4,
           hairColor: 0x6d4b38,
           isPhotoWoman: true
         },
-        stalkerCount: 7,
-        stalkerSpeed: 4.5,
-        huntRange: 21.0,
-        loseInterestRange: 33.0,
-        catchRange: 1.65,
-        drainPerSecondHunting: 11.0,
-        recoverPerSecondCalm: 4.5,
-        cameraFlashInterval: 2.35,
-        cameraFlashRange: 24.0,
-        flashDrainAmount: 18.0,
+        stalkerCount: 5,
+        stalkerSpeed: 3.45,
+        huntRange: 18.0,
+        loseInterestRange: 25.0,
+        catchRange: 1.6,
+        cameraFlashInterval: 3.1,
+        cameraFlashRange: 16.5,
+        cameraFlashDamage: 18,
         patrolPoints: [
-          { x: -32, z: -28 },
-          { x: 32, z: -26 },
-          { x: 36, z: 24 },
-          { x: -36, z: 26 },
-          { x: 0, z: -12 },
-          { x: -18, z: 12 },
-          { x: 18, z: -4 }
+          { x: -28, z: -26 },
+          { x: 28, z: -24 },
+          { x: 32, z: 22 },
+          { x: -30, z: 24 },
+          { x: 0, z: -8 }
         ],
         showPicnicScene: false,
         cityBlocks: [
-          { x: -18, z: 24, w: 7.0, h: 5.0, d: 7.0 },
-          { x: 18, z: 22, w: 7.0, h: 5.0, d: 7.0 },
-          { x: -24, z: 2, w: 7.5, h: 5.5, d: 6.5 },
-          { x: 24, z: -2, w: 7.5, h: 5.5, d: 6.5 },
-          { x: 0, z: 10, w: 6.2, h: 4.5, d: 6.2 },
-          { x: -14, z: -22, w: 7.2, h: 5.2, d: 6.8 },
-          { x: 15, z: -24, w: 7.2, h: 5.2, d: 6.8 },
-          { x: -30, z: -38, w: 8.0, h: 5.5, d: 6.5 },
-          { x: 30, z: -38, w: 8.0, h: 5.5, d: 6.5 },
-          { x: 0, z: -34, w: 6.8, h: 4.8, d: 6.8 }
+          { x: -14, z: 18, w: 6.5, h: 4.6, d: 6.5 },
+          { x: 14, z: 17, w: 6.5, h: 4.6, d: 6.5 },
+          { x: -18, z: 4, w: 7.0, h: 5.2, d: 6.0 },
+          { x: 18, z: -6, w: 7.0, h: 5.2, d: 6.0 },
+          { x: 0, z: 6, w: 5.8, h: 4.2, d: 5.8 },
+          { x: -10, z: 28, w: 6.2, h: 4.8, d: 5.6 },
+          { x: 11, z: -24, w: 6.4, h: 4.8, d: 6.0 }
         ],
         hazards: [
-          { x: -10, z: 16, radius: 4.4 },
-          { x: 11, z: 12, radius: 4.5 },
-          { x: -8, z: -14, radius: 4.8 },
-          { x: 10, z: -16, radius: 4.6 },
-          { x: 0, z: 29, radius: 4.2 },
-          { x: -22, z: -12, radius: 4.5 },
-          { x: 22, z: 12, radius: 4.5 }
+          { x: -8, z: 12, radius: 3.6 },
+          { x: 8, z: 9, radius: 3.8 },
+          { x: -6, z: -14, radius: 4.0 },
+          { x: 8, z: -18, radius: 3.8 },
+          { x: 0, z: 24, radius: 3.4 }
         ],
         fragments: []
       }
@@ -675,13 +612,17 @@
       lost: false,
       dialogueOpen: false,
       inspectedPhoto: false,
-      stalkedLevel: 100,
+      stalkedBar: 100,
+      flashCount: 0,
+      hitCount: 0,
       survivedSeconds: 0,
+      brightness: 1.05,
       collectedIds: new Set(),
       activeTarget: null,
       move: { up: false, down: false, left: false, right: false },
       turn: { left: false, right: false, pitchUp: false, pitchDown: false },
-      resetWorld: null
+      resetWorld: null,
+      setSceneBrightness: null
     };
 
     function currentLevel() {
@@ -693,6 +634,9 @@
     const objectiveEl = document.getElementById('objective');
     const stalkedPctEl = document.getElementById('stalked-pct');
     const stalkedFillEl = document.getElementById('stalked-fill');
+    const brightnessSlider = document.getElementById('brightness-slider');
+    const brightnessValEl = document.getElementById('brightness-val');
+    const flashOverlayEl = document.getElementById('flash-overlay');
     const statusLine1El = document.getElementById('status-line-1');
     const statusLine2El = document.getElementById('status-line-2');
     const stalkerAlertEl = document.getElementById('stalker-alert');
@@ -710,14 +654,10 @@
     const endingTitleEl = document.getElementById('ending-title');
     const endingTextEl = document.getElementById('endingText');
     const nextLevelBtn = document.getElementById('next-level-btn');
-    const gameoverEl = document.getElementById('gameover');
-    const gameoverTextEl = document.getElementById('gameoverText');
-    const flashOverlayEl = document.getElementById('flash-overlay');
+    const againBtn = document.getElementById('again');
 
     let toastTimer = null;
-    let flashOverlayTimer = null;
-
-    function showBriefToast(title, body, durationMs = 3000) {
+    function showBriefToast(title, body, durationMs = 3200) {
       toastTitleEl.textContent = title;
       toastBodyEl.textContent = body;
       toastEl.classList.add('visible');
@@ -727,66 +667,57 @@
       }, durationMs);
     }
 
-    function triggerCameraFlashScreen() {
+    let flashOverlayTimer = null;
+    function triggerScreenFlash() {
       flashOverlayEl.classList.add('active');
       if (flashOverlayTimer) clearTimeout(flashOverlayTimer);
       flashOverlayTimer = setTimeout(() => {
         flashOverlayEl.classList.remove('active');
-      }, 150);
+      }, 160);
     }
 
-    function updateStalkedBar() {
-      const pct = Math.max(0, Math.min(100, Math.round(app.stalkedLevel)));
-      stalkedPctEl.textContent = `${pct}%`;
-      stalkedFillEl.style.width = `${pct}%`;
+    function applyBrightness(val) {
+      const clamped = Math.max(0.65, Math.min(1.75, Number(val) || 1.05));
+      app.brightness = clamped;
+      document.documentElement.style.setProperty('--brightness', String(clamped));
+      brightnessSlider.value = String(clamped);
+      brightnessValEl.textContent = `${Math.round(clamped * 100)}%`;
+      if (typeof app.setSceneBrightness === 'function') {
+        app.setSceneBrightness(clamped);
+      }
     }
+
+    brightnessSlider.addEventListener('input', (e) => {
+      applyBrightness(e.target.value);
+    });
 
     function updateHud() {
       const lvl = currentLevel();
       chapterEl.textContent = `Level ${lvl.levelNumber} · ${lvl.name}`;
-      updateStalkedBar();
+
+      const pct = Math.max(0, Math.min(100, Math.round(app.stalkedBar)));
+      stalkedPctEl.textContent = `${pct}%`;
+      stalkedFillEl.style.width = `${pct}%`;
 
       if (lvl.mode === 'survival-chase') {
         const remaining = Math.max(0, Math.ceil(lvl.surviveTargetSeconds - app.survivedSeconds));
-        objectiveEl.textContent = 'Dodge stalker camera flashes and mire pools, use walls for cover, and create distance so stalkers lose interest.';
-        statusLine1El.textContent = `Survive Time Left: ${remaining}s`;
-        statusLine2El.textContent = `Stalkers: ${lvl.stalkerCount} (Camera Flashes) · Lose Interest: ${lvl.loseInterestRange}m`;
+        objectiveEl.textContent = 'Dodge camera flashes, use walls for cover, avoid glowing mire pools, and break distance so stalkers lose interest.';
+        statusLine1El.textContent = `Survive Left: ${remaining}s`;
+        statusLine2El.textContent = `Flashes: ${app.flashCount} · Hits: ${app.hitCount}`;
       } else {
         const total = lvl.fragments.length;
         const n = app.collectedIds.size;
         statusLine1El.textContent = `Fragments: ${n} / ${total}`;
-        statusLine2El.textContent = app.inspectedPhoto ? 'Picnic Photo: Inspected ✓' : 'Picnic Photo: Uninspected';
-
+        statusLine2El.textContent = app.inspectedPhoto ? 'Picnic Photo: Inspected' : 'Picnic Photo: Uninspected';
         if (!app.inspectedPhoto && n === 0) {
-          objectiveEl.textContent = 'Walk into glowing orbs to collect them briefly, inspect the framed photo, and keep Stalked above 0%.';
+          objectiveEl.textContent = 'Touch orbs for brief captions, press E / INTERACT at the framed photo, and outrun the stalker.';
         } else if (!app.inspectedPhoto) {
-          objectiveEl.textContent = `Fragments ${n}/${total} collected — inspect the framed photo while keeping distance from stalkers.`;
+          objectiveEl.textContent = `Orbs ${n}/${total} touched — press E / INTERACT at the framed picnic photo.`;
         } else if (n < total) {
-          objectiveEl.textContent = `Touch the remaining fragments (${n}/${total} found) and keep your Stalked bar above 0%.`;
+          objectiveEl.textContent = `Touch the remaining orbs (${n}/${total} collected) and keep distance from the stalker.`;
         } else {
           objectiveEl.textContent = 'Level 1 complete!';
         }
-      }
-    }
-
-    function triggerGameOver(reasonText) {
-      if (app.lost || app.ended) return;
-      app.lost = true;
-      app.move = { up: false, down: false, left: false, right: false };
-      app.turn = { left: false, right: false, pitchUp: false, pitchDown: false };
-      dialogueEl.classList.remove('open');
-      promptBannerEl.classList.remove('visible');
-      hudEl.classList.remove('active');
-      gameoverTextEl.textContent = reasonText;
-      gameoverEl.classList.add('open');
-    }
-
-    function adjustStalked(delta) {
-      if (!app.started || app.ended || app.lost) return;
-      app.stalkedLevel = Math.max(0, Math.min(100, app.stalkedLevel + delta));
-      updateStalkedBar();
-      if (app.stalkedLevel <= 0) {
-        triggerGameOver('Your Stalked bar dropped to 0% as the stalkers locked onto you. Run further away to break their interest and try again.');
       }
     }
 
@@ -796,7 +727,6 @@
       speakerEl.textContent = speaker;
       lineEl.textContent = text;
       choicesEl.innerHTML = '';
-
       const opts = options && options.length ? options : [{ label: 'Continue', action: null }];
       opts.forEach((opt) => {
         const btn = document.createElement('button');
@@ -809,7 +739,6 @@
         });
         choicesEl.appendChild(btn);
       });
-
       dialogueEl.classList.add('open');
       promptBannerEl.classList.remove('visible');
     }
@@ -817,24 +746,41 @@
     function showLevelComplete() {
       const lvl = currentLevel();
       app.ended = true;
+      app.lost = false;
       hudEl.classList.remove('active');
       promptBannerEl.classList.remove('visible');
-
+      toastEl.classList.remove('visible');
       const hasNext = app.levelIndex < LEVELS.length - 1;
       nextLevelBtn.style.display = hasNext ? 'inline-block' : 'none';
-
+      againBtn.textContent = 'Replay Level';
       if (lvl.levelNumber === 1) {
-        endingEyebrowEl.textContent = 'Level 1 Cleared · Expanded Fernwood Picnic';
+        endingEyebrowEl.textContent = 'Level 1 Cleared · Fernwood Picnic';
         endingTitleEl.textContent = 'It Saw You Look';
-        endingTextEl.textContent =
-          `You collected all 6 fragments and inspected the picnic photograph with ${Math.round(app.stalkedLevel)}% Stalked remaining. Ready for Level 2 in the dark city & pine woods as the woman from the photo?`;
+        endingTextEl.textContent = `You inspected the picnic photograph and touched all 6 story fragments with ${Math.round(app.stalkedBar)}% Stalked bar remaining.`;
       } else {
         endingEyebrowEl.textContent = 'Level 2 Cleared · Sunken Streets & Pine Woods';
-        endingTitleEl.textContent = 'Beyond the Camera Flashes';
-        endingTextEl.textContent =
-          `You survived all ${lvl.surviveTargetSeconds} seconds of camera flashes, mire hazards, and stalking across the large map with ${Math.round(app.stalkedLevel)}% Stalked remaining.`;
+        endingTitleEl.textContent = 'Out of the Dark Woods';
+        endingTextEl.textContent = `You survived ${lvl.surviveTargetSeconds} seconds against 5 camera-flash stalkers and hazards (${app.flashCount} flashes taken, ${Math.round(app.stalkedBar)}% Stalked bar left).`;
       }
+      endingEl.classList.add('open');
+    }
 
+    function triggerGameOver(reason) {
+      if (app.ended || app.lost) return;
+      const lvl = currentLevel();
+      app.lost = true;
+      app.ended = true;
+      app.stalkedBar = 0;
+      updateHud();
+      hudEl.classList.remove('active');
+      promptBannerEl.classList.remove('visible');
+      toastEl.classList.remove('visible');
+      dialogueEl.classList.remove('open');
+      nextLevelBtn.style.display = 'none';
+      againBtn.textContent = 'Retry Level';
+      endingEyebrowEl.textContent = `Stalked Bar Depleted · Level ${lvl.levelNumber}`;
+      endingTitleEl.textContent = 'Cornered in the Frame';
+      endingTextEl.textContent = reason || 'Your Stalked bar dropped to 0%. Break distance or use cover to shake off pursuing stalkers.';
       endingEl.classList.add('open');
     }
 
@@ -848,10 +794,9 @@
     }
 
     function triggerInteract() {
-      if (!app.started || app.ended || app.lost || app.dialogueOpen || !app.activeTarget) return;
-      if (app.activeTarget.requireButton) {
-        app.activeTarget.interact();
-      }
+      if (!app.started || app.ended || app.dialogueOpen || !app.activeTarget) return;
+      if (!currentLevel().requireInteract) return;
+      app.activeTarget.interact();
     }
 
     function loadLevel(index) {
@@ -861,21 +806,19 @@
       app.lost = false;
       app.dialogueOpen = false;
       app.inspectedPhoto = false;
-      app.stalkedLevel = 100;
+      app.stalkedBar = 100;
+      app.flashCount = 0;
+      app.hitCount = 0;
       app.survivedSeconds = 0;
       app.collectedIds.clear();
       app.activeTarget = null;
       app.move = { up: false, down: false, left: false, right: false };
       app.turn = { left: false, right: false, pitchUp: false, pitchDown: false };
-
-      if (toastTimer) clearTimeout(toastTimer);
       toastEl.classList.remove('visible');
-
       if (typeof app.resetWorld === 'function') app.resetWorld();
-
+      applyBrightness(app.brightness);
       dialogueEl.classList.remove('open');
       endingEl.classList.remove('open');
-      gameoverEl.classList.remove('open');
       startEl.classList.add('hidden');
       hudEl.classList.add('active');
       updateHud();
@@ -887,24 +830,10 @@
       }
     }
 
-    function setTurn(dir, active) {
-      if (Object.prototype.hasOwnProperty.call(app.turn, dir)) {
-        app.turn[dir] = active;
-      }
-    }
-
     document.getElementById('play').addEventListener('click', () => loadLevel(0));
     document.getElementById('play-l2').addEventListener('click', () => loadLevel(1));
-    document.getElementById('again').addEventListener('click', () => loadLevel(app.levelIndex));
-    document.getElementById('retry-btn').addEventListener('click', () => loadLevel(app.levelIndex));
+    againBtn.addEventListener('click', () => loadLevel(app.levelIndex));
     nextLevelBtn.addEventListener('click', () => loadLevel(app.levelIndex + 1));
-    document.getElementById('menu-btn').addEventListener('click', () => {
-      app.started = false;
-      app.lost = false;
-      hudEl.classList.remove('active');
-      gameoverEl.classList.remove('open');
-      startEl.classList.remove('hidden');
-    });
 
     window.addEventListener('keydown', (e) => {
       const c = e.code;
@@ -912,19 +841,11 @@
       else if (c === 'KeyS') setMove('down', true);
       else if (c === 'KeyA') setMove('left', true);
       else if (c === 'KeyD') setMove('right', true);
-      else if (c === 'ArrowLeft') {
-        e.preventDefault();
-        setTurn('left', true);
-      } else if (c === 'ArrowRight') {
-        e.preventDefault();
-        setTurn('right', true);
-      } else if (c === 'ArrowUp') {
-        e.preventDefault();
-        setTurn('pitchUp', true);
-      } else if (c === 'ArrowDown') {
-        e.preventDefault();
-        setTurn('pitchDown', true);
-      } else if (c === 'KeyE') {
+      else if (c === 'ArrowLeft') { e.preventDefault(); app.turn.left = true; }
+      else if (c === 'ArrowRight') { e.preventDefault(); app.turn.right = true; }
+      else if (c === 'ArrowUp') { e.preventDefault(); app.turn.pitchUp = true; }
+      else if (c === 'ArrowDown') { e.preventDefault(); app.turn.pitchDown = true; }
+      else if (c === 'KeyE') {
         if (app.dialogueOpen) closeDialogue();
         else triggerInteract();
       } else if (c === 'Escape' && app.dialogueOpen) {
@@ -938,10 +859,10 @@
       if (c === 'KeyS') setMove('down', false);
       if (c === 'KeyA') setMove('left', false);
       if (c === 'KeyD') setMove('right', false);
-      if (c === 'ArrowLeft') setTurn('left', false);
-      if (c === 'ArrowRight') setTurn('right', false);
-      if (c === 'ArrowUp') setTurn('pitchUp', false);
-      if (c === 'ArrowDown') setTurn('pitchDown', false);
+      if (c === 'ArrowLeft') app.turn.left = false;
+      if (c === 'ArrowRight') app.turn.right = false;
+      if (c === 'ArrowUp') app.turn.pitchUp = false;
+      if (c === 'ArrowDown') app.turn.pitchDown = false;
     });
 
     window.addEventListener('blur', () => {
@@ -976,27 +897,37 @@
 
     const mount = document.getElementById('game');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x10171d);
-    scene.fog = new THREE.FogExp2(0x10171d, 0.022);
+    scene.background = new THREE.Color(0x131b21);
+    scene.fog = new THREE.FogExp2(0x131b21, 0.022);
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 240);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 220);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
     mount.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0x6b829b, 0x182217, 0.95));
-    const moonLight = new THREE.DirectionalLight(0xffb085, 1.35);
-    moonLight.position.set(18, 26, 16);
+    const hemiLight = new THREE.HemisphereLight(0x768ca3, 0x202b1e, 1.05);
+    scene.add(hemiLight);
+
+    const moonLight = new THREE.DirectionalLight(0xffb88c, 1.45);
+    moonLight.position.set(14, 22, 14);
     moonLight.castShadow = true;
     moonLight.shadow.mapSize.set(1024, 1024);
     scene.add(moonLight);
 
-    const stalkerLight = new THREE.PointLight(0xff5238, 1.9, 15);
+    const stalkerLight = new THREE.PointLight(0xff5a3c, 1.8, 14);
     scene.add(stalkerLight);
+
+    app.setSceneBrightness = (b) => {
+      renderer.toneMappingExposure = b;
+      hemiLight.intensity = 1.05 * b;
+      moonLight.intensity = 1.45 * b;
+    };
 
     const mat = (color, roughness = 0.85, metalness = 0.05) =>
       new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -1011,29 +942,23 @@
       return m;
     }
 
-    // Large park & forest terrain
-    const groundMat = mat(0x2a4126, 0.95);
-    const ground = makeMesh(new THREE.CircleGeometry(78, 64), groundMat, 0, -0.05, 0, -Math.PI / 2, 0, 0);
+    // Large Ground & Park Path
+    const ground = makeMesh(new THREE.CircleGeometry(72, 64), mat(0x2e4729, 0.94), 0, -0.05, 0, -Math.PI / 2, 0, 0);
     ground.castShadow = false;
-
-    const pathMat = mat(0x5c5244, 0.92);
-    const path = makeMesh(new THREE.PlaneGeometry(7.5, 118), pathMat, 0, -0.02, 0, -Math.PI / 2, 0, 0);
+    const path = makeMesh(new THREE.PlaneGeometry(7.5, 118), mat(0x635848, 0.92), 0, -0.02, 0, -Math.PI / 2, 0, 0);
     path.castShadow = false;
 
-    // Expanded tree clusters for Level 1 and Level 2
     const l1Trees = [
-      [-14, -14], [14, -14], [-18, 8], [18, 8],
-      [-24, -4], [24, -4], [-10, -24], [10, -24],
-      [-12, 22], [12, 22], [-26, -18], [26, -18],
-      [-25, 19], [25, 19], [0, -29], [0, 29]
+      [-12, -11], [12, -11], [-14, 9], [14, 9],
+      [-18, -2], [18, -2], [-9, -18], [9, -18],
+      [-11, 18], [11, 18], [-22, -14], [22, -12],
+      [-23, 15], [23, 16], [0, -25], [0, 25]
     ];
-
     const l2Trees = [
       ...l1Trees,
-      [-38, -32], [38, -32], [-42, 6], [42, 6],
-      [-38, 36], [38, 36], [-20, -44], [20, -44],
-      [-18, 46], [18, 46], [-48, -16], [48, -16],
-      [-46, 20], [46, 20], [0, -52], [0, 52]
+      [-34, -30], [34, -30], [-36, 4], [36, 4],
+      [-34, 32], [34, 32], [0, -40], [-24, -38], [24, -38],
+      [-44, -18], [44, -18], [-44, 20], [44, 20], [0, 44]
     ];
 
     const treeMeshes = [];
@@ -1045,13 +970,13 @@
       for (const m of treeMeshes) scene.remove(m);
       treeMeshes.length = 0;
       coords.forEach(([tx, tz], idx) => {
-        const trunk = makeMesh(new THREE.CylinderGeometry(0.32, 0.52, 4.0, 8), trunkMat, tx, 2.0, tz);
-        const canopy = makeMesh(new THREE.IcosahedronGeometry(2.4, 1), idx % 2 === 0 ? leafMatA : leafMatB, tx, 5.0, tz);
+        const trunk = makeMesh(new THREE.CylinderGeometry(0.32, 0.5, 3.8, 8), trunkMat, tx, 1.9, tz);
+        const canopy = makeMesh(new THREE.IcosahedronGeometry(2.35, 1), idx % 2 === 0 ? leafMatA : leafMatB, tx, 4.3, tz);
         treeMeshes.push(trunk, canopy);
       });
     }
 
-    // Level 1 Picnic & Framed Photograph
+    // Level 1 Picnic & Framed Original Photograph
     const l1Group = new THREE.Group();
     function addToL1(geom, material, x, y, z, rx = 0, ry = 0, rz = 0) {
       const m = new THREE.Mesh(geom, material);
@@ -1063,14 +988,14 @@
       return m;
     }
 
-    addToL1(new THREE.BoxGeometry(5.2, 0.08, 3.8), mat(0x47596e, 0.85), 0, 0.02, -6.5);
+    addToL1(new THREE.BoxGeometry(5.2, 0.08, 3.8), mat(0x47596e, 0.85), 0, 0.02, -5.5);
     for (let i = 0; i < 4; i++) {
       addToL1(
         new THREE.BoxGeometry(0.12, 0.09, 3.8),
         mat(i % 2 === 0 ? 0xd8c8ae : 0x9e3d31, 0.82),
         -1.9 + i * 1.25,
         0.025,
-        -6.5
+        -5.5
       );
     }
 
@@ -1091,15 +1016,15 @@
       l1Group.add(g);
     }
 
-    createPicnicPerson(0xc7b3a2, 0x523728, -1.3, -6.8, 1.0);
-    createPicnicPerson(0x4f5c52, 0x33221a, 1.4, -6.7, 1.04);
-    createPicnicPerson(0x5b7896, 0x4f311f, -0.1, -5.8, 0.78);
+    createPicnicPerson(0xc7b3a2, 0x523728, -1.3, -5.8, 1.0);
+    createPicnicPerson(0x4f5c52, 0x33221a, 1.4, -5.7, 1.04);
+    createPicnicPerson(0x5b7896, 0x4f311f, -0.1, -4.8, 0.78);
 
-    addToL1(new THREE.BoxGeometry(1.05, 0.65, 0.75), mat(0x78502c, 0.82), 1.8, 0.36, -5.6);
-    addToL1(new THREE.TorusGeometry(0.42, 0.06, 8, 20, Math.PI), mat(0x54351c, 0.85), 1.8, 0.7, -5.6, 0, 0, Math.PI);
-    addToL1(new THREE.CylinderGeometry(0.14, 0.16, 0.55, 14), mat(0xc99326, 0.4), 0.7, 0.32, -6.2);
-    addToL1(new THREE.BoxGeometry(0.38, 0.14, 0.38), mat(0xc9b48d, 0.8), -0.4, 0.14, -6.1, 0, 0.25, 0);
-    addToL1(new THREE.SphereGeometry(0.14, 12, 10), mat(0xa82828, 0.6), -0.9, 0.16, -5.9);
+    addToL1(new THREE.BoxGeometry(1.05, 0.65, 0.75), mat(0x78502c, 0.82), 1.8, 0.36, -4.6);
+    addToL1(new THREE.TorusGeometry(0.42, 0.06, 8, 20, Math.PI), mat(0x54351c, 0.85), 1.8, 0.7, -4.6, 0, 0, Math.PI);
+    addToL1(new THREE.CylinderGeometry(0.14, 0.16, 0.55, 14), mat(0xc99326, 0.4), 0.7, 0.32, -5.2);
+    addToL1(new THREE.BoxGeometry(0.38, 0.14, 0.38), mat(0xc9b48d, 0.8), -0.4, 0.14, -5.1, 0, 0.25, 0);
+    addToL1(new THREE.SphereGeometry(0.14, 12, 10), mat(0xa82828, 0.6), -0.9, 0.16, -4.9);
 
     const dogGroup = new THREE.Group();
     const dogBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 1.15), mat(0xc4933b, 0.8));
@@ -1111,7 +1036,7 @@
     const dogSnout = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.3), mat(0xbd8b33, 0.85));
     dogSnout.position.set(0, 0.66, 0.92);
     dogGroup.add(dogBody, dogHead, dogSnout);
-    dogGroup.position.set(-2.1, 0.04, -5.3);
+    dogGroup.position.set(-2.1, 0.04, -4.3);
     dogGroup.rotation.y = 0.55;
     l1Group.add(dogGroup);
 
@@ -1125,7 +1050,6 @@
     const frameBorder = new THREE.Mesh(new THREE.BoxGeometry(2.44, 1.74, 0.14), mat(0x26180f, 0.7));
     frameBorder.position.set(0, 1.55, 0);
     frameBorder.castShadow = true;
-
     const photoMaterial = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       roughness: 0.45,
@@ -1133,7 +1057,6 @@
     });
     const photoMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.48), photoMaterial);
     photoMesh.position.set(0, 1.55, 0.08);
-
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load(
       './picnic-reference.webp',
@@ -1147,9 +1070,8 @@
         photoMaterial.color.setHex(0xb89f7c);
       }
     );
-
     frameGroup.add(postLeft, postRight, frameBorder, photoMesh);
-    frameGroup.position.set(5.5, 0, -2.0);
+    frameGroup.position.set(3.2, 0, -2.2);
     frameGroup.rotation.y = -0.45;
     l1Group.add(frameGroup);
     scene.add(l1Group);
@@ -1168,19 +1090,17 @@
       coverBoxes.length = 0;
       hazardZones.length = 0;
 
-      const wallMat = mat(0x232b34, 0.88, 0.1);
-      const trimMat = mat(0x462f28, 0.75);
+      const wallMat = mat(0x262f38, 0.88, 0.1);
+      const trimMat = mat(0x45312a, 0.75);
       for (const b of lvl.cityBlocks || []) {
         const block = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), wallMat);
         block.position.set(b.x, b.h / 2, b.z);
         block.castShadow = true;
         block.receiveShadow = true;
         l2Group.add(block);
-
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.18, 0.24, b.d + 0.18), trimMat);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.16, 0.22, b.d + 0.16), trimMat);
         cap.position.set(b.x, b.h + 0.1, b.z);
         l2Group.add(cap);
-
         coverBoxes.push({
           x: b.x,
           z: b.z,
@@ -1191,13 +1111,13 @@
       }
 
       const mireMat = new THREE.MeshStandardMaterial({
-        color: 0x3b1b22,
-        emissive: 0x8a1c26,
-        emissiveIntensity: 0.5,
+        color: 0x3b1e24,
+        emissive: 0x7a1c24,
+        emissiveIntensity: 0.45,
         roughness: 0.35
       });
       for (const h of lvl.hazards || []) {
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(h.radius, h.radius, 0.08, 32), mireMat);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(h.radius, h.radius, 0.08, 28), mireMat);
         disc.position.set(h.x, 0.02, h.z);
         disc.receiveShadow = true;
         l2Group.add(disc);
@@ -1206,7 +1126,7 @@
     }
     scene.add(l2Group);
 
-    // Player Character (woman from the photo in Level 2)
+    // Player Character
     const player = new THREE.Group();
     const pBodyMat = mat(0x28568a, 0.75);
     const pHairMat = mat(0x3b281c, 0.85);
@@ -1226,15 +1146,60 @@
       pBodyMat.color.setHex(appCfg.shirtColor);
       pHairMat.color.setHex(appCfg.hairColor);
       pHair.scale.set(
-        appCfg.isPhotoWoman ? 1.14 : 1.04,
-        appCfg.isPhotoWoman ? 0.82 : 0.62,
-        appCfg.isPhotoWoman ? 1.16 : 1.06
+        appCfg.isPhotoWoman ? 1.12 : 1.04,
+        appCfg.isPhotoWoman ? 0.78 : 0.62,
+        appCfg.isPhotoWoman ? 1.14 : 1.06
       );
     }
 
-    // Stalker Pool (Gemini-headed stalkers + camera lens/flash ring)
+    // Stalker Pool + Camera Flash Beams
     const stalkerPool = [];
-    const maxStalkers = 7;
+    const maxStalkers = 5;
+    const flashBeams = [];
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xfff3c4,
+      transparent: true,
+      opacity: 0.75,
+      side: THREE.DoubleSide
+    });
+
+    function spawnFlashBeam(x1, z1, x2, z2) {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const len = Math.max(0.5, Math.hypot(dx, dz));
+      const geom = new THREE.PlaneGeometry(0.45, len);
+      geom.rotateX(Math.PI / 2);
+      const beam = new THREE.Mesh(geom, beamMat.clone());
+      beam.position.set((x1 + x2) / 2, 1.55, (z1 + z2) / 2);
+      beam.rotation.y = Math.atan2(dx, dz);
+      scene.add(beam);
+      flashBeams.push({ mesh: beam, life: 0.24, maxLife: 0.24 });
+    }
+
+    function clearFlashBeams() {
+      for (const fb of flashBeams) {
+        scene.remove(fb.mesh);
+        fb.mesh.geometry.dispose();
+        fb.mesh.material.dispose();
+      }
+      flashBeams.length = 0;
+    }
+
+    function isLineBlockedByCover(x1, z1, x2, z2, blocks) {
+      const steps = 12;
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const px = x1 + (x2 - x1) * t;
+        const pz = z1 + (z2 - z1) * t;
+        for (const b of blocks) {
+          if (Math.abs(px - b.x) < b.halfW - 0.15 && Math.abs(pz - b.z) < b.halfD - 0.15) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
     for (let i = 0; i < maxStalkers; i++) {
       const sGroup = new THREE.Group();
       const sBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.9, 5, 10), mat(0x090b0e, 0.7));
@@ -1250,98 +1215,52 @@
       );
       sSparkle.scale.set(1.25, 1.25, 0.35);
       sSparkle.position.set(0, 1.9, 0.08);
-      const lensRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.16, 0.035, 8, 18),
-        new THREE.MeshBasicMaterial({ color: 0xfff3c4 })
-      );
-      lensRing.position.set(0, 1.52, 0.34);
-      sGroup.add(sBody, sHeadDisc, sSparkle, lensRing);
+      sGroup.add(sBody, sHeadDisc, sSparkle);
       scene.add(sGroup);
-
       stalkerPool.push({
         mesh: sGroup,
         active: false,
-        hunting: false,
-        patrolIndex: i % 5,
-        flashTimer: 1.0 + i * 0.4
+        chasing: false,
+        patrolIndex: i % 4,
+        flashTimer: 1.5 + i * 0.65
       });
     }
 
-    // Camera Flash Bursts in 3D space (replaces lasers in Level 2)
-    const flashBursts = [];
-    const flashConeGeom = new THREE.ConeGeometry(1.45, 5.5, 16, 1, true);
-    const flashConeMat = new THREE.MeshBasicMaterial({
-      color: 0xfff8dc,
-      transparent: true,
-      opacity: 0.78,
-      side: THREE.DoubleSide
-    });
-
-    function spawnCameraFlashBurst(fromX, fromZ, toX, toZ) {
-      const dx = toX - fromX;
-      const dz = toZ - fromZ;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.05) return;
-
-      const midX = fromX + (dx / dist) * Math.min(dist, 4.2);
-      const midZ = fromZ + (dz / dist) * Math.min(dist, 4.2);
-      const cone = new THREE.Mesh(flashConeGeom, flashConeMat.clone());
-      cone.position.set(midX, 1.6, midZ);
-      cone.rotation.x = Math.PI / 2;
-      cone.rotation.z = -Math.atan2(dx, dz);
-      scene.add(cone);
-
-      flashBursts.push({
-        mesh: cone,
-        life: 0.28,
-        maxLife: 0.28
-      });
-    }
-
-    function clearFlashBursts() {
-      for (const fb of flashBursts) {
-        scene.remove(fb.mesh);
-        fb.mesh.material.dispose();
-      }
-      flashBursts.length = 0;
-    }
-
-    // Level 1 Collectables (touch to collect + brief toast) and Photo Frame (E / INTERACT)
+    // Photo Frame & Touch-to-Collect Fragment Orbs
     const interactables = [];
     const fragmentMeshes = [];
 
-    function rebuildLevel1Interactables(lvl) {
+    function rebuildLevelInteractables(lvl) {
       for (const m of fragmentMeshes) scene.remove(m);
       fragmentMeshes.length = 0;
       interactables.length = 0;
 
-      if (!lvl.showPicnicScene) return;
+      if (lvl.requireInteract) {
+        interactables.push({
+          id: 'photo-frame',
+          isFragment: false,
+          label: 'Inspect Picnic Photograph',
+          position: new THREE.Vector3(3.2, 0, -2.2),
+          radius: 3.5,
+          interact() {
+            app.inspectedPhoto = true;
+            updateHud();
+            openDialogue(
+              'Framed Picnic Photograph',
+              'You look closely at the picnic photograph: the family on the blanket, the golden retriever in front, and the quiet figure near the trees.',
+              [{ label: 'Continue', action: null }]
+            );
+          }
+        });
+      }
 
-      interactables.push({
-        id: 'photo-frame',
-        isFragment: false,
-        requireButton: true,
-        label: 'Inspect Picnic Photograph',
-        position: new THREE.Vector3(lvl.photoPos.x, 0, lvl.photoPos.z),
-        radius: 3.6,
-        interact() {
-          app.inspectedPhoto = true;
-          updateHud();
-          openDialogue(
-            'Framed Picnic Photograph',
-            'You examine the picnic photograph up close: the family sharing sandwiches and strawberries, the golden retriever in front, and the Gemini-headed figure standing near the tree in the background.',
-            [{ label: 'Continue', action: null }]
-          );
-        }
-      });
-
-      for (const frag of lvl.fragments) {
+      for (const frag of lvl.fragments || []) {
         const orb = new THREE.Mesh(
           new THREE.OctahedronGeometry(0.42, 0),
           new THREE.MeshStandardMaterial({
             color: frag.color,
             emissive: frag.color,
-            emissiveIntensity: 0.5,
+            emissiveIntensity: 0.45,
             roughness: 0.25
           })
         );
@@ -1353,20 +1272,26 @@
         interactables.push({
           id: frag.id,
           isFragment: true,
-          requireButton: false,
-          touchRadius: 1.75,
-          label: frag.title,
+          mesh: orb,
+          title: frag.title,
+          text: frag.text,
+          label: `Collect ${frag.title}`,
           position: new THREE.Vector3(frag.pos[0], 0, frag.pos[2]),
-          radius: 2.2,
+          touchRadius: 1.55,
+          radius: 3.0,
           collectOnTouch() {
             if (app.collectedIds.has(frag.id)) return;
             app.collectedIds.add(frag.id);
             orb.visible = false;
+            showBriefToast(frag.title, frag.text, 3200);
             updateHud();
-            showBriefToast(`${frag.title} · ${frag.speaker}`, frag.text, 3100);
-            if (app.inspectedPhoto && app.collectedIds.size >= lvl.fragments.length) {
+            const lvlNow = currentLevel();
+            if (!app.ended && !app.lost && app.inspectedPhoto && app.collectedIds.size >= lvlNow.fragments.length) {
               showLevelComplete();
             }
+          },
+          interact() {
+            this.collectOnTouch();
           }
         });
       }
@@ -1398,14 +1323,12 @@
 
     app.resetWorld = () => {
       const lvl = currentLevel();
-      clearFlashBursts();
+      clearFlashBeams();
       applyPlayerAppearance(lvl.playerAppearance);
-
       l1Group.visible = Boolean(lvl.showPicnicScene);
       setTreeLayout(lvl.mode === 'survival-chase' ? l2Trees : l1Trees);
       buildLevel2World(lvl);
-      rebuildLevel1Interactables(lvl);
-
+      rebuildLevelInteractables(lvl);
       player.position.set(lvl.playerSpawn.x, 0, lvl.playerSpawn.z);
       player.rotation.y = Math.PI;
       cameraYawOffset = 0;
@@ -1416,27 +1339,24 @@
         const s = stalkerPool[i];
         if (i < lvl.stalkerCount) {
           s.active = true;
-          s.hunting = false;
+          s.chasing = false;
           s.mesh.visible = true;
           const pt = lvl.patrolPoints[i % lvl.patrolPoints.length];
           s.mesh.position.set(pt.x, 0, pt.z);
           s.patrolIndex = (i + 1) % lvl.patrolPoints.length;
-          s.flashTimer = 1.0 + i * 0.35;
+          s.flashTimer = 1.6 + i * 0.6;
         } else {
           s.active = false;
-          s.hunting = false;
           s.mesh.visible = false;
         }
       }
-
       stalkerAlertEl.textContent = lvl.mode === 'survival-chase'
-        ? `Stalkers: ${lvl.stalkerCount} Sweeping`
+        ? `Stalkers: ${lvl.stalkerCount} Patrol`
         : 'Stalker: Patrol';
     };
 
-    // Free pointer look (no button hold needed)
     window.addEventListener('pointermove', (e) => {
-      if (!app.started || app.ended || app.lost || app.dialogueOpen) {
+      if (!app.started || app.ended || app.dialogueOpen) {
         lastX = e.clientX;
         return;
       }
@@ -1455,14 +1375,26 @@
 
     const clock = new THREE.Clock();
     const PLAYER_SPEED = 7.4;
-    const TURN_YAW_SPEED = 2.15;
-    const TURN_PITCH_SPEED = 0.85;
-    let hazardDrainCooldown = 0;
+    const TURN_SPEED = 2.15;
+    let hazardHitCooldown = 0;
+    let invulnTimer = 0;
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
+
+      for (let i = flashBeams.length - 1; i >= 0; i--) {
+        const fb = flashBeams[i];
+        fb.life -= dt;
+        fb.mesh.material.opacity = Math.max(0, (fb.life / fb.maxLife) * 0.78);
+        if (fb.life <= 0) {
+          scene.remove(fb.mesh);
+          fb.mesh.geometry.dispose();
+          fb.mesh.material.dispose();
+          flashBeams.splice(i, 1);
+        }
+      }
 
       const leadStalker = stalkerPool[0];
       if (leadStalker && leadStalker.active) {
@@ -1470,37 +1402,23 @@
         stalkerLight.intensity = 1.5 + Math.sin(elapsed * 4.5) * 0.4;
       }
 
-      // Animate floating Level 1 collectable orbs
       for (const item of interactables) {
         if (item.mesh && item.mesh.visible) {
-          item.mesh.position.y = 0.95 + Math.sin(elapsed * 2.5 + item.position.x) * 0.16;
+          item.mesh.position.y = 0.95 + Math.sin(elapsed * 2.5 + item.position.x) * 0.14;
           item.mesh.rotation.y += dt * 1.4;
         }
       }
 
-      // Fade 3D camera flash cones
-      for (let i = flashBursts.length - 1; i >= 0; i--) {
-        const fb = flashBursts[i];
-        fb.life -= dt;
-        fb.mesh.material.opacity = Math.max(0, (fb.life / fb.maxLife) * 0.78);
-        if (fb.life <= 0) {
-          scene.remove(fb.mesh);
-          fb.mesh.material.dispose();
-          flashBursts.splice(i, 1);
-        }
-      }
-
-      if (app.started && !app.ended && !app.lost && !app.dialogueOpen) {
+      if (app.started && !app.ended && !app.dialogueOpen) {
         const lvl = currentLevel();
-        if (hazardDrainCooldown > 0) hazardDrainCooldown = Math.max(0, hazardDrainCooldown - dt);
+        if (hazardHitCooldown > 0) hazardHitCooldown = Math.max(0, hazardHitCooldown - dt);
+        if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
 
-        // Arrow keys rotate camera view (yaw & gentle pitch)
-        if (app.turn.left) cameraYawOffset += TURN_YAW_SPEED * dt;
-        if (app.turn.right) cameraYawOffset -= TURN_YAW_SPEED * dt;
-        if (app.turn.pitchUp) cameraPitchOffset = Math.min(0.45, cameraPitchOffset + TURN_PITCH_SPEED * dt);
-        if (app.turn.pitchDown) cameraPitchOffset = Math.max(-0.35, cameraPitchOffset - TURN_PITCH_SPEED * dt);
+        if (app.turn.left) cameraYawOffset += TURN_SPEED * dt;
+        if (app.turn.right) cameraYawOffset -= TURN_SPEED * dt;
+        if (app.turn.pitchUp) cameraPitchOffset = Math.max(-0.55, cameraPitchOffset - 1.1 * dt);
+        if (app.turn.pitchDown) cameraPitchOffset = Math.min(0.65, cameraPitchOffset + 1.1 * dt);
 
-        // WASD & on-screen directional movement relative to camera yaw
         let forwardInput = 0;
         let rightInput = 0;
         if (app.move.up) forwardInput += 1;
@@ -1511,12 +1429,10 @@
         if (forwardInput !== 0 || rightInput !== 0) {
           const forwardVec = new THREE.Vector3(-Math.sin(cameraYawOffset), 0, -Math.cos(cameraYawOffset));
           const rightVec = new THREE.Vector3(Math.cos(cameraYawOffset), 0, -Math.sin(cameraYawOffset));
-
           const moveVec = new THREE.Vector3()
             .addScaledVector(forwardVec, forwardInput)
             .addScaledVector(rightVec, rightInput)
             .normalize();
-
           player.position.addScaledVector(moveVec, PLAYER_SPEED * dt);
 
           const distFromCenter = Math.hypot(player.position.x, player.position.z);
@@ -1525,85 +1441,127 @@
             player.position.x *= scale;
             player.position.z *= scale;
           }
-
           if (coverBoxes.length > 0) {
             resolveBlockCollision(player.position, 0.42, coverBoxes);
           }
-
           player.rotation.y = Math.atan2(moveVec.x, moveVec.z);
         }
 
-        // Touch-to-collect fragments in Level 1
+        // Touch-to-collect fragment orbs
         for (const item of interactables) {
-          if (item.isFragment && !app.collectedIds.has(item.id)) {
+          if (item.isFragment && !app.collectedIds.has(item.id) && lvl.touchCollectFragments) {
             const dTouch = Math.hypot(player.position.x - item.position.x, player.position.z - item.position.z);
-            if (dTouch <= (item.touchRadius || 1.7)) {
+            if (dTouch <= (item.touchRadius || 1.55)) {
               item.collectOnTouch();
             }
           }
         }
 
-        // Environmental mire hazards drain Stalked bar
+        // Level 2 Mire Hazards
         for (const h of hazardZones) {
           const dHaz = Math.hypot(player.position.x - h.x, player.position.z - h.z);
-          if (dHaz <= h.radius && hazardDrainCooldown <= 0) {
-            hazardDrainCooldown = 0.85;
-            adjustStalked(-10);
-            if (app.lost) break;
+          if (dHaz <= h.radius && hazardHitCooldown <= 0) {
+            app.hitCount += 1;
+            hazardHitCooldown = 1.25;
+            if (invulnTimer <= 0) {
+              app.stalkedBar = Math.max(0, app.stalkedBar - 12);
+              invulnTimer = 0.65;
+            }
+            updateHud();
+            if (app.stalkedBar <= 0) {
+              triggerGameOver('You lingered in hazardous mire while stalkers closed in.');
+              break;
+            }
           }
         }
 
-        // Stalkers AI: spot -> hunt -> lose interest past loseInterestRange + Level 2 camera flashes
+        // Stalker AI with Lose-Interest Distance & Camera Flashes
         let anyHunting = false;
-        let anyLostInterestRecently = false;
+        let anyFlashing = false;
+        const loseRange = lvl.loseInterestRange || (lvl.huntRange * 1.55);
 
         for (const s of stalkerPool) {
-          if (!s.active || app.lost) continue;
+          if (!s.active || app.ended) continue;
           const sp = s.mesh.position;
           const toPlayerX = player.position.x - sp.x;
           const toPlayerZ = player.position.z - sp.z;
           const distToPlayer = Math.hypot(toPlayerX, toPlayerZ);
 
-          if (distToPlayer <= lvl.huntRange) {
-            s.hunting = true;
-          } else if (distToPlayer >= lvl.loseInterestRange) {
-            if (s.hunting) anyLostInterestRecently = true;
-            s.hunting = false;
+          if (!s.chasing && distToPlayer <= lvl.huntRange) {
+            s.chasing = true;
+          } else if (s.chasing && distToPlayer >= loseRange) {
+            s.chasing = false;
           }
 
-          if (s.hunting) {
+          if (s.chasing) {
             anyHunting = true;
             if (distToPlayer > 0.01) {
-              const chaseSpeed = lvl.stalkerSpeed * 1.1;
+              const chaseSpeed = lvl.stalkerSpeed * 1.04;
               sp.x += (toPlayerX / distToPlayer) * chaseSpeed * dt;
               sp.z += (toPlayerZ / distToPlayer) * chaseSpeed * dt;
               s.mesh.rotation.y = Math.atan2(toPlayerX, toPlayerZ);
             }
 
-            adjustStalked(-lvl.drainPerSecondHunting * dt);
-            if (app.lost) break;
-
-            // Level 2 stalker camera flash attacks
-            if (lvl.cameraFlashInterval > 0 && distToPlayer <= lvl.cameraFlashRange) {
+            // Level 2 Camera Flash Attack
+            if (lvl.cameraFlashInterval > 0) {
               s.flashTimer -= dt;
               if (s.flashTimer <= 0) {
                 s.flashTimer = lvl.cameraFlashInterval;
-                spawnCameraFlashBurst(sp.x, sp.z, player.position.x, player.position.z);
-                triggerCameraFlashScreen();
-                adjustStalked(-(lvl.flashDrainAmount || 16));
-                if (app.lost) break;
+                const blocked = isLineBlockedByCover(sp.x, sp.z, player.position.x, player.position.z, coverBoxes);
+                if (!blocked && distToPlayer <= lvl.cameraFlashRange) {
+                  anyFlashing = true;
+                  app.flashCount += 1;
+                  spawnFlashBeam(sp.x, sp.z, player.position.x, player.position.z);
+                  triggerScreenFlash();
+                  if (invulnTimer <= 0) {
+                    app.stalkedBar = Math.max(0, app.stalkedBar - lvl.cameraFlashDamage);
+                    invulnTimer = 0.55;
+                  }
+                  updateHud();
+                  if (app.stalkedBar <= 0) {
+                    triggerGameOver('Stalker camera flashes caught you in the open.');
+                    break;
+                  }
+                }
               }
             }
 
             if (distToPlayer <= lvl.catchRange) {
-              adjustStalked(-22 * dt * 10);
+              if (lvl.mode === 'survival-chase') {
+                app.hitCount += 1;
+                if (invulnTimer <= 0) {
+                  app.stalkedBar = Math.max(0, app.stalkedBar - 16);
+                  invulnTimer = 0.7;
+                }
+                const pushX = distToPlayer > 0.01 ? toPlayerX / distToPlayer : 0;
+                const pushZ = distToPlayer > 0.01 ? toPlayerZ / distToPlayer : 1;
+                player.position.x += pushX * 2.5;
+                player.position.z += pushZ * 2.5;
+                updateHud();
+                if (app.stalkedBar <= 0) {
+                  triggerGameOver('A stalker cornered you before your Stalked bar could recover.');
+                  break;
+                }
+              } else {
+                app.stalkedBar = Math.max(0, app.stalkedBar - 28);
+                const pushX = distToPlayer > 0.01 ? toPlayerX / distToPlayer : 0;
+                const pushZ = distToPlayer > 0.01 ? toPlayerZ / distToPlayer : 1;
+                player.position.x += pushX * 3.0;
+                player.position.z += pushZ * 3.0;
+                updateHud();
+                if (app.stalkedBar <= 0) {
+                  triggerGameOver('The figure in the park drained your Stalked bar completely.');
+                  break;
+                }
+                showBriefToast('Stalker Contact!', 'You broke loose—keep moving and put distance between you.');
+              }
             }
           } else {
             const pt = lvl.patrolPoints[s.patrolIndex % lvl.patrolPoints.length];
             const dx = pt.x - sp.x;
             const dz = pt.z - sp.z;
             const dPt = Math.hypot(dx, dz);
-            if (dPt < 0.7) {
+            if (dPt < 0.75) {
               s.patrolIndex = (s.patrolIndex + 1) % lvl.patrolPoints.length;
             } else {
               sp.x += (dx / dPt) * lvl.stalkerSpeed * dt;
@@ -1617,44 +1575,36 @@
           }
         }
 
-        if (!app.lost) {
-          if (!anyHunting) {
-            adjustStalked(lvl.recoverPerSecondCalm * dt);
-          }
+        // Gradual Stalked Bar recovery when no stalker is actively hunting
+        if (!anyHunting && app.stalkedBar < 100 && !app.ended) {
+          app.stalkedBar = Math.min(100, app.stalkedBar + 5.5 * dt);
+          updateHud();
+        }
 
-          if (anyHunting) {
-            stalkerAlertEl.textContent = lvl.mode === 'survival-chase'
-              ? 'Stalkers: HUNTING & FLASHING'
-              : 'Stalker: HUNTING';
-          } else if (anyLostInterestRecently) {
-            stalkerAlertEl.textContent = 'Stalkers: Lost Interest';
-          } else {
-            stalkerAlertEl.textContent = lvl.mode === 'survival-chase'
-              ? `Stalkers: ${lvl.stalkerCount} Sweeping`
-              : 'Stalker: Patrol';
-          }
-
+        if (!app.ended) {
           if (lvl.mode === 'survival-chase') {
+            stalkerAlertEl.textContent = anyFlashing
+              ? 'Stalkers: CAMERA FLASH!'
+              : (anyHunting ? 'Stalkers: HUNTING' : `Stalkers: ${lvl.stalkerCount} Patrol`);
             app.survivedSeconds += dt;
             updateHud();
             app.activeTarget = null;
             promptBannerEl.classList.remove('visible');
-
             if (app.survivedSeconds >= lvl.surviveTargetSeconds) {
               showLevelComplete();
             }
           } else {
+            stalkerAlertEl.textContent = anyHunting ? 'Stalker: HUNTING' : 'Stalker: Patrol';
             let nearest = null;
             let bestDist = Infinity;
             for (const item of interactables) {
-              if (!item.requireButton) continue;
+              if (item.isFragment) continue;
               const d = Math.hypot(player.position.x - item.position.x, player.position.z - item.position.z);
               if (d <= item.radius && d < bestDist) {
                 bestDist = d;
                 nearest = item;
               }
             }
-
             app.activeTarget = nearest;
             if (nearest) {
               promptBannerEl.textContent = `Press E or tap INTERACT: ${nearest.label}`;
@@ -1669,20 +1619,15 @@
         promptBannerEl.classList.remove('visible');
       }
 
-      const camDist = currentLevel().mode === 'survival-chase' ? 9.5 : 8.6;
+      const camDist = currentLevel().mode === 'survival-chase' ? 9.6 : 8.4;
       const camHeight = (currentLevel().mode === 'survival-chase' ? 6.4 : 5.6) + cameraPitchOffset * 4.5;
       const desiredCamPos = new THREE.Vector3(
         player.position.x + Math.sin(cameraYawOffset) * camDist,
         Math.max(2.2, player.position.y + camHeight),
         player.position.z + Math.cos(cameraYawOffset) * camDist
       );
-      camera.position.lerp(desiredCamPos, 1 - Math.exp(-9 * dt));
-      camera.lookAt(
-        player.position.x,
-        player.position.y + 1.3 + cameraPitchOffset * 1.4,
-        player.position.z - 1.2
-      );
-
+      camera.position.lerp(desiredCamPos, 1 - Math.exp(-8 * dt));
+      camera.lookAt(player.position.x, player.position.y + 1.25, player.position.z - 1.2);
       renderer.render(scene, camera);
     }
 
