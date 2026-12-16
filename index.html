@@ -580,4 +580,284 @@
       head.castShadow = true;
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), mat(hairColor));
       hair.scale.set(1, 0.55, 1);
-      hair.position
+      hair.position.set(0, 1.66, -0.02);
+      g.add(torso, head, hair);
+      g.position.set(x, 0, z);
+      g.scale.setScalar(scale);
+      scene.add(g);
+      return g;
+    }
+
+    createPicnicPerson(0xe8d5c4, 0x6d4b38, -1.3, -5.8, 1.0);
+    createPicnicPerson(0x6d7d70, 0x473126, 1.4, -5.7, 1.04);
+    createPicnicPerson(0x7ca0c7, 0x6b432b, -0.1, -4.8, 0.78);
+
+    makeMesh(new THREE.BoxGeometry(1.05, 0.65, 0.75), mat(0x9e6c3f, 0.78), 1.8, 0.36, -4.6);
+    makeMesh(new THREE.TorusGeometry(0.42, 0.06, 8, 20, Math.PI), mat(0x754b28, 0.8), 1.8, 0.7, -4.6, 0, 0, Math.PI);
+    makeMesh(new THREE.CylinderGeometry(0.14, 0.16, 0.55, 14), mat(0xf3b838, 0.35), 0.7, 0.32, -5.2);
+    makeMesh(new THREE.BoxGeometry(0.38, 0.14, 0.38), mat(0xebd4ab, 0.75), -0.4, 0.14, -5.1, 0, 0.25, 0);
+    makeMesh(new THREE.SphereGeometry(0.14, 12, 10), mat(0xd63c3c, 0.55), -0.9, 0.16, -4.9);
+
+    const dogGroup = new THREE.Group();
+    const dogBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 1.15), mat(0xe3b152, 0.75));
+    dogBody.position.y = 0.45;
+    dogBody.castShadow = true;
+    const dogHead = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.4, 0.48), mat(0xebb95b, 0.75));
+    dogHead.position.set(0, 0.74, 0.62);
+    dogHead.castShadow = true;
+    const dogSnout = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.3), mat(0xdca746, 0.8));
+    dogSnout.position.set(0, 0.66, 0.92);
+    dogGroup.add(dogBody, dogHead, dogSnout);
+    dogGroup.position.set(-2.1, 0.04, -4.3);
+    dogGroup.rotation.y = 0.55;
+    scene.add(dogGroup);
+
+    // Gemini-Headed Figure in the Background near the Left Tree
+    const bgFigure = new THREE.Group();
+    const bgBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.85, 5, 10), mat(0x14171c, 0.7));
+    bgBody.position.y = 0.95;
+    bgBody.castShadow = true;
+    const bgHeadDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 24), mat(0x111317, 0.4));
+    bgHeadDisc.rotation.x = Math.PI / 2;
+    bgHeadDisc.position.set(0, 1.78, 0);
+    bgHeadDisc.castShadow = true;
+    const sparkle = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.14, 0),
+      new THREE.MeshBasicMaterial({ color: 0x8ab4f8 })
+    );
+    sparkle.scale.set(1.2, 1.2, 0.35);
+    sparkle.position.set(0, 1.84, 0.07);
+    bgFigure.add(bgBody, bgHeadDisc, sparkle);
+    bgFigure.position.set(-9.2, 0, -8.6);
+    bgFigure.rotation.y = 0.5;
+    scene.add(bgFigure);
+
+    // 3D Framed Original Photograph (./picnic-reference.webp)
+    const frameGroup = new THREE.Group();
+    const postLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), mat(0x4b3423, 0.8));
+    postLeft.position.set(-1.05, 0.88, 0);
+    postLeft.castShadow = true;
+    const postRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), mat(0x4b3423, 0.8));
+    postRight.position.set(1.05, 0.88, 0);
+    postRight.castShadow = true;
+    const frameBorder = new THREE.Mesh(new THREE.BoxGeometry(2.44, 1.74, 0.14), mat(0x3a2618, 0.65));
+    frameBorder.position.set(0, 1.55, 0);
+    frameBorder.castShadow = true;
+
+    const photoMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.45,
+      metalness: 0.02
+    });
+    const photoMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.48), photoMaterial);
+    photoMesh.position.set(0, 1.55, 0.08);
+
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.load(
+      './picnic-reference.webp',
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        photoMaterial.map = tex;
+        photoMaterial.needsUpdate = true;
+      },
+      undefined,
+      () => {
+        photoMaterial.color.setHex(0xd9c39e);
+      }
+    );
+
+    frameGroup.add(postLeft, postRight, frameBorder, photoMesh);
+    frameGroup.position.set(3.2, 0, -2.2);
+    frameGroup.rotation.y = -0.45;
+    scene.add(frameGroup);
+
+    // Player Character
+    const player = new THREE.Group();
+    const pBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.72, 5, 10), mat(0x2d6cb0, 0.7));
+    pBody.position.y = 0.88;
+    pBody.castShadow = true;
+    const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 14), mat(0xf2cfa9, 0.75));
+    pHead.position.y = 1.56;
+    pHead.castShadow = true;
+    player.add(pBody, pHead);
+    player.position.set(0, 0, 5.5);
+    scene.add(player);
+
+    // Interactables
+    const interactables = [
+      {
+        id: 'photo-frame',
+        isFragment: false,
+        label: 'Inspect Picnic Photograph',
+        position: new THREE.Vector3(3.2, 0, -2.2),
+        radius: 3.4,
+        interact() {
+          app.inspectedPhoto = true;
+          updateHud();
+          openDialogue(
+            'Framed Picnic Photograph',
+            'You examine the original picnic photograph up close: the family sharing sandwiches and strawberries, the golden retriever in front, and the Gemini-headed figure standing near the tree in the background.',
+            [{ label: 'Continue', action: null }]
+          );
+        }
+      }
+    ];
+
+    for (const frag of FRAGMENTS) {
+      const orb = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.36, 0),
+        new THREE.MeshStandardMaterial({
+          color: frag.color,
+          emissive: frag.color,
+          emissiveIntensity: 0.35,
+          roughness: 0.25
+        })
+      );
+      orb.position.set(frag.pos[0], 0.9, frag.pos[2]);
+      orb.castShadow = true;
+      scene.add(orb);
+
+      interactables.push({
+        id: frag.id,
+        isFragment: true,
+        mesh: orb,
+        label: `Collect ${frag.title}`,
+        position: new THREE.Vector3(frag.pos[0], 0, frag.pos[2]),
+        radius: 2.8,
+        interact() {
+          app.collectedIds.add(frag.id);
+          orb.visible = false;
+          updateHud();
+          openDialogue(
+            `${frag.title} · ${frag.speaker}`,
+            frag.text,
+            [{ label: 'Keep Exploring', action: null }]
+          );
+        }
+      });
+    }
+
+    let cameraYawOffset = 0;
+    let dragging = false;
+    let lastPointerX = 0;
+
+    app.resetWorld = () => {
+      for (const item of interactables) {
+        if (item.mesh) item.mesh.visible = true;
+      }
+      player.position.set(0, 0, 5.5);
+      player.rotation.y = Math.PI;
+      cameraYawOffset = 0;
+    };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastPointerX = e.clientX;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging || app.dialogueOpen) return;
+      const dx = e.clientX - lastPointerX;
+      lastPointerX = e.clientX;
+      cameraYawOffset -= dx * 0.005;
+    });
+
+    window.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+
+    window.addEventListener('blur', () => {
+      dragging = false;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    const MOVE_SPEED = 6.5;
+    const PARK_LIMIT = 17.5;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      for (const item of interactables) {
+        if (item.mesh && item.mesh.visible) {
+          item.mesh.position.y = 0.9 + Math.sin(elapsed * 2.5 + item.position.x) * 0.14;
+          item.mesh.rotation.y += dt * 1.4;
+        }
+      }
+
+      if (app.started && !app.ended && !app.dialogueOpen) {
+        let forwardInput = 0;
+        let rightInput = 0;
+        if (app.move.up) forwardInput += 1;
+        if (app.move.down) forwardInput -= 1;
+        if (app.move.right) rightInput += 1;
+        if (app.move.left) rightInput -= 1;
+
+        if (forwardInput !== 0 || rightInput !== 0) {
+          const forwardVec = new THREE.Vector3(-Math.sin(cameraYawOffset), 0, -Math.cos(cameraYawOffset));
+          const rightVec = new THREE.Vector3(Math.cos(cameraYawOffset), 0, -Math.sin(cameraYawOffset));
+
+          const moveVec = new THREE.Vector3()
+            .addScaledVector(forwardVec, forwardInput)
+            .addScaledVector(rightVec, rightInput)
+            .normalize();
+
+          player.position.addScaledVector(moveVec, MOVE_SPEED * dt);
+
+          const distFromCenter = Math.hypot(player.position.x, player.position.z);
+          if (distFromCenter > PARK_LIMIT) {
+            const scale = PARK_LIMIT / distFromCenter;
+            player.position.x *= scale;
+            player.position.z *= scale;
+          }
+
+          player.rotation.y = Math.atan2(moveVec.x, moveVec.z);
+        }
+
+        let nearest = null;
+        let bestDist = Infinity;
+        for (const item of interactables) {
+          if (item.isFragment && app.collectedIds.has(item.id)) continue;
+          const d = Math.hypot(player.position.x - item.position.x, player.position.z - item.position.z);
+          if (d <= item.radius && d < bestDist) {
+            bestDist = d;
+            nearest = item;
+          }
+        }
+
+        app.activeTarget = nearest;
+        if (nearest) {
+          promptBannerEl.textContent = `Press E or tap INTERACT: ${nearest.label}`;
+          promptBannerEl.classList.add('visible');
+        } else {
+          promptBannerEl.classList.remove('visible');
+        }
+      } else {
+        app.activeTarget = null;
+        promptBannerEl.classList.remove('visible');
+      }
+
+      const camDist = 8.2;
+      const camHeight = 5.4;
+      const desiredCamPos = new THREE.Vector3(
+        player.position.x + Math.sin(cameraYawOffset) * camDist,
+        player.position.y + camHeight,
+        player.position.z + Math.cos(cameraYawOffset) * camDist
+      );
+      camera.position.lerp(desiredCamPos, 1 - Math.exp(-8 * dt));
+      camera.lookAt(player.position.x, player.position.y + 1.25, player.position.z - 1.2);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
