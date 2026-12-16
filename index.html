@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Picnic Protocol — 3D Story</title>
+  <title>Picnic Protocol — A Tiny 3D Story</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -13,26 +13,28 @@
       height: 100%;
       overflow: hidden;
       background: #101a18;
-      color: #f6f8f4;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
       touch-action: none;
     }
-    #view {
+    #game {
       position: fixed;
       inset: 0;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
       width: 100%;
       height: 100%;
-      display: block;
-      z-index: 1;
     }
     #hud {
       position: fixed;
       inset: 0;
+      pointer-events: none;
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: 14px;
-      pointer-events: none;
+      padding: 16px;
       z-index: 10;
     }
     #hud.active { display: flex; }
@@ -40,21 +42,22 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .panel {
-      background: rgba(16, 32, 29, 0.88);
+      background: rgba(16, 32, 29, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 12px;
-      padding: 10px 14px;
-      backdrop-filter: blur(6px);
+      border-radius: 14px;
+      padding: 11px 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     }
     #chapter {
-      font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+      font-size: 11px;
       color: #f5d78b;
     }
     #objective {
@@ -65,12 +68,12 @@
     .stats {
       font-size: 12px;
       line-height: 1.5;
-      text-align: right;
       color: #dce9dc;
+      text-align: right;
     }
-    #banner {
+    #prompt-banner {
       align-self: center;
-      background: rgba(14, 26, 23, 0.95);
+      background: rgba(14, 26, 23, 0.94);
       border: 1px solid rgba(245, 215, 139, 0.7);
       color: #ffe69c;
       padding: 8px 16px;
@@ -78,11 +81,11 @@
       font-size: 13px;
       font-weight: 700;
       opacity: 0;
-      transition: opacity 0.12s ease;
+      transition: opacity 0.14s ease;
       margin-bottom: 8px;
     }
-    #banner.visible { opacity: 1; }
-    .controls {
+    #prompt-banner.visible { opacity: 1; }
+    .controls-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -96,13 +99,13 @@
       gap: 6px;
       pointer-events: auto;
     }
-    .btn-ctrl {
+    .ctrl-btn {
       pointer-events: auto;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(19, 35, 31, 0.9);
+      background: rgba(19, 35, 31, 0.88);
       color: #fff;
       border-radius: 12px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -110,9 +113,9 @@
       cursor: pointer;
       touch-action: none;
     }
-    .btn-ctrl:active, .btn-ctrl.pressed {
+    .ctrl-btn:active, .ctrl-btn.pressed {
       background: #e7c879;
-      color: #172019;
+      color: #18221b;
     }
     #btn-up { grid-column: 2; grid-row: 1; }
     #btn-left { grid-column: 1; grid-row: 2; }
@@ -124,7 +127,7 @@
       font-size: 13px;
       letter-spacing: 0.08em;
       background: #e7c879;
-      color: #172019;
+      color: #18221b;
     }
     #dialogue {
       display: none;
@@ -133,10 +136,11 @@
       bottom: 20px;
       transform: translateX(-50%);
       width: min(640px, calc(100% - 24px));
-      background: rgba(19, 36, 31, 0.97);
-      border: 1px solid rgba(245, 215, 139, 0.65);
-      border-radius: 16px;
+      background: rgba(20, 37, 31, 0.96);
+      border: 1px solid rgba(245, 215, 139, 0.55);
+      border-radius: 18px;
       padding: 18px 20px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
       z-index: 25;
       pointer-events: auto;
     }
@@ -149,119 +153,140 @@
       font-weight: 800;
     }
     #line {
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1.5;
       margin: 8px 0 14px;
     }
     #choices { display: flex; flex-wrap: wrap; gap: 8px; }
-    .overlay {
+    button.action-btn {
+      pointer-events: auto;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #e7c879;
+      color: #1c261d;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    button.action-btn:hover { filter: brightness(1.07); }
+    #start, #ending {
       position: fixed;
       inset: 0;
       display: grid;
       place-items: center;
-      background: rgba(8, 19, 12, 0.82);
-      padding: 16px;
+      background: linear-gradient(rgba(8, 19, 12, 0.65), rgba(8, 19, 12, 0.85));
+      padding: 18px;
       z-index: 30;
     }
-    .overlay.hidden { display: none; }
+    #start.hidden { display: none; }
+    #ending { display: none; }
+    #ending.open { display: grid; }
     .modal {
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
-      background: rgba(19, 35, 31, 0.98);
+      background: rgba(19, 35, 31, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 24px;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.65);
       max-height: 92vh;
       overflow-y: auto;
     }
+    .modal h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.05;
+      margin: 8px 0 10px;
+    }
+    .refpic {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 10px 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .modal p { color: #d9e4d7; line-height: 1.5; font-size: 14px; margin: 0 0 14px; }
     .eyebrow {
       color: #f3d48b;
       text-transform: uppercase;
-      letter-spacing: 0.15em;
+      letter-spacing: 0.16em;
       font-size: 11px;
       font-weight: 800;
     }
-    .modal h1 { margin: 8px 0 10px; font-size: clamp(26px, 5vw, 40px); line-height: 1.05; }
-    .modal p { color: #dde8dc; line-height: 1.5; font-size: 14px; margin: 0 0 14px; }
-    .refpic {
-      width: 100%;
-      max-height: 170px;
-      object-fit: cover;
-      border-radius: 12px;
-      margin: 8px 0 12px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-    button.primary-btn {
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: #e7c879;
-      color: #18221b;
-      border-radius: 10px;
-      padding: 11px 18px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
+    @media (max-width: 600px) {
+      #hud { padding: 10px; }
+      .panel { padding: 9px 11px; }
+      #objective { max-width: 210px; font-size: 12px; }
+      .dpad { grid-template-columns: 46px 46px 46px; grid-template-rows: 46px 46px; }
+      #btn-interact { height: 48px; padding: 0 14px; }
     }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <canvas id="view"></canvas>
+  <div id="game"></div>
 
   <div id="hud">
     <div class="top">
       <div class="panel">
         <div id="chapter">Chapter 1 · The Park &amp; The Guess</div>
-        <div id="objective">Walk to the framed picnic photo or glowing story fragments and press E or INTERACT.</div>
+        <div id="objective">Explore the park, inspect the framed picnic photo, and collect the 6 story fragments.</div>
       </div>
       <div class="panel stats">
-        <div id="frag-status">Fragments: 0 / 6</div>
+        <div id="frag-count">Fragments: 0 / 6</div>
         <div id="photo-status">Picnic Photo: Uninspected</div>
       </div>
     </div>
-
     <div>
-      <div id="banner">Press E or tap INTERACT</div>
-      <div class="controls">
+      <div id="prompt-banner">Press E or tap INTERACT</div>
+      <div class="controls-row">
         <div class="dpad" aria-label="Directional movement pad">
-          <button type="button" class="btn-ctrl" id="btn-up" data-dir="up" aria-label="Up">▲</button>
-          <button type="button" class="btn-ctrl" id="btn-left" data-dir="left" aria-label="Left">◀</button>
-          <button type="button" class="btn-ctrl" id="btn-down" data-dir="down" aria-label="Down">▼</button>
-          <button type="button" class="btn-ctrl" id="btn-right" data-dir="right" aria-label="Right">▶</button>
+          <button type="button" class="ctrl-btn" id="btn-up" data-dir="up" aria-label="Move forward">▲</button>
+          <button type="button" class="ctrl-btn" id="btn-left" data-dir="left" aria-label="Move left">◀</button>
+          <button type="button" class="ctrl-btn" id="btn-down" data-dir="down" aria-label="Move backward">▼</button>
+          <button type="button" class="ctrl-btn" id="btn-right" data-dir="right" aria-label="Move right">▶</button>
         </div>
-        <button type="button" class="btn-ctrl" id="btn-interact" aria-label="Interact">INTERACT</button>
+        <button type="button" class="ctrl-btn" id="btn-interact" aria-label="Interact">INTERACT</button>
       </div>
     </div>
   </div>
 
   <div id="dialogue" role="dialog" aria-live="polite">
-    <div id="speaker">Fragment</div>
+    <div id="speaker">Story Fragment</div>
     <div id="line"></div>
     <div id="choices"></div>
   </div>
 
-  <div id="start-screen" class="overlay">
+  <div id="start">
     <div class="modal">
-      <div class="eyebrow">Fernwood Park · Interactive Story</div>
-      <img class="refpic" src="./picnic-reference.webp" alt="Original picnic photograph" />
+      <div class="eyebrow">Fernwood Park · 3D Interactive Story</div>
+      <img class="refpic" src="./picnic-reference.webp" alt="Picnic scene reference" />
       <h1>Picnic Protocol</h1>
       <p>
-        Explore the park around the family picnic, golden retriever, trees, and the Gemini-headed figure in the background.
-        Inspect the framed picnic photograph and collect all 6 conversation fragments to complete the story.
+        Walk through the 3D park around the family picnic, golden retriever, trees, and the Gemini-headed figure in the background.
+        Inspect the framed picnic photograph and gather all 6 story fragments to finish.
       </p>
       <p>
-        <strong>Controls:</strong> WASD, Arrow keys, or on-screen arrows to move · E or INTERACT to inspect/collect.
+        <strong>Controls:</strong> WASD, Arrow keys, or on-screen arrows to move · Drag to turn view · E or INTERACT to inspect/collect.
       </p>
-      <button type="button" class="primary-btn" id="start-btn">Start</button>
+      <button type="button" class="action-btn" id="play">Start</button>
     </div>
   </div>
 
-  <div id="end-screen" class="overlay hidden">
+  <div id="ending">
     <div class="modal">
-      <div class="eyebrow">Story Complete · Fernwood Park</div>
+      <div class="eyebrow">The End · Fernwood Park</div>
       <h1>What the Frame Reveals</h1>
-      <p id="end-summary">
-        You inspected the original picnic photograph and recovered all 6 story fragments—from the wooden spoon and chili tale to the Gemini-headed figure in the background and what the AI represents.
+      <p id="endingText">
+        You inspected the picnic photograph and gathered all 6 conversation fragments—from the wooden spoon and chili tale to the Gemini-headed figure in the background and what the AI represents.
       </p>
-      <button type="button" class="primary-btn" id="restart-btn">Play Again</button>
+      <button type="button" class="action-btn" id="again">Play Again</button>
     </div>
   </div>
 
@@ -271,95 +296,86 @@
         id: 'spoon-chili',
         title: 'Fragment 1 · Wooden Spoon & Chili',
         speaker: 'Conversation Memory · 1',
-        text: 'An invented story about a wooden spoon and chili—a vivid, specific detail spun up out of thin air.',
-        x: -220, y: -90, color: '#f59e0b'
+        text: 'An invented story about a wooden spoon and chili—a vivid detail made up before any real photograph existed.',
+        pos: [-5.5, 0, -3.0],
+        color: 0xf59e0b
       },
       {
         id: 'made-up',
         title: 'Fragment 2 · Explaining It Was Made Up',
         speaker: 'Conversation Memory · 2',
-        text: 'Gemini explains that the wooden spoon and chili story was made up rather than recalled from reality.',
-        x: 220, y: -110, color: '#fb923c'
+        text: 'Gemini explains that the wooden spoon and chili story was made up rather than recalled from an actual picnic.',
+        pos: [5.5, 0, -3.5],
+        color: 0xfb923c
       },
       {
         id: 'stalking-turn',
         title: 'Fragment 3 · The AI Stalking Turn',
         speaker: 'Conversation Memory · 3',
-        text: 'The exchange turns toward AI stalking—wondering how something unseen could seem to watch or anticipate.',
-        x: -280, y: 150, color: '#38bdf8'
+        text: 'The conversation turns into stranger territory around AI stalking—asking how something unseen could seem to watch.',
+        pos: [-7.5, 0, 4.5],
+        color: 0x38bdf8
       },
       {
         id: 'gemini-figure',
-        title: 'Fragment 4 · Figure in the Background',
+        title: 'Fragment 4 · The Figure in the Background',
         speaker: 'Conversation Memory · 4',
-        text: 'Requests to place a Gemini-headed figure in the background near the trees behind the family picnic.',
-        x: 270, y: 140, color: '#a78bfa'
+        text: 'Requests to place a Gemini-headed figure in the background near the trees behind the sunlit family picnic.',
+        pos: [7.5, 0, 4.0],
+        color: 0xa78bfa
       },
       {
         id: 'photo-discovery',
         title: 'Fragment 5 · Creating & Finding the Photo',
         speaker: 'Conversation Memory · 5',
-        text: 'Creating and inspecting the picnic photograph—the family, sandwiches, strawberries, juice, golden retriever, and background figure.',
-        x: 0, y: -290, color: '#34d399'
+        text: 'Creating and inspecting the picnic photograph—seeing the family, sandwiches, strawberries, juice, golden retriever, and background figure.',
+        pos: [0.0, 0, -9.5],
+        color: 0x34d399
       },
       {
         id: 'ai-represents',
         title: 'Fragment 6 · What the AI Represents',
         speaker: 'Conversation Memory · 6',
-        text: 'The final reflection on what the AI represents: a mirror of prompts, curiosity, and human interpretation.',
-        x: 0, y: 260, color: '#f472b6'
+        text: 'The final conversation about what the AI represents: a reflection of prompts, curiosity, and human meaning.',
+        pos: [0.0, 0, 8.5],
+        color: 0xf472b6
       }
     ];
 
-    const state = {
+    const app = {
       started: false,
       ended: false,
       dialogueOpen: false,
       inspectedPhoto: false,
-      collected: new Set(),
+      collectedIds: new Set(),
       activeTarget: null,
-      move: { up: false, down: false, left: false, right: false }
+      move: { up: false, down: false, left: false, right: false },
+      resetWorld: null
     };
 
-    const player = { x: 0, y: 190, speed: 240 };
-    const photoSpot = { x: 135, y: -70, radius: 58, label: 'Inspect Picnic Photograph' };
-
-    const canvas = document.getElementById('view');
-    const ctx = canvas.getContext('2d');
-    const startScreen = document.getElementById('start-screen');
-    const endScreen = document.getElementById('end-screen');
-    const hud = document.getElementById('hud');
+    const hudEl = document.getElementById('hud');
     const chapterEl = document.getElementById('chapter');
     const objectiveEl = document.getElementById('objective');
-    const fragStatusEl = document.getElementById('frag-status');
+    const fragCountEl = document.getElementById('frag-count');
     const photoStatusEl = document.getElementById('photo-status');
-    const bannerEl = document.getElementById('banner');
+    const promptBannerEl = document.getElementById('prompt-banner');
     const dialogueEl = document.getElementById('dialogue');
     const speakerEl = document.getElementById('speaker');
     const lineEl = document.getElementById('line');
     const choicesEl = document.getElementById('choices');
-
-    const photoImg = new Image();
-    photoImg.src = './picnic-reference.webp';
-
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resize);
-    resize();
+    const startEl = document.getElementById('start');
+    const endingEl = document.getElementById('ending');
+    const endingTextEl = document.getElementById('endingText');
 
     function updateHud() {
-      const n = state.collected.size;
-      fragStatusEl.textContent = `Fragments: ${n} / ${FRAGMENTS.length}`;
-      photoStatusEl.textContent = state.inspectedPhoto ? 'Picnic Photo: Inspected ✓' : 'Picnic Photo: Uninspected';
+      const n = app.collectedIds.size;
+      fragCountEl.textContent = `Fragments: ${n} / ${FRAGMENTS.length}`;
+      photoStatusEl.textContent = app.inspectedPhoto ? 'Picnic Photo: Inspected ✓' : 'Picnic Photo: Uninspected';
 
-      if (!state.inspectedPhoto && n === 0) {
+      if (!app.inspectedPhoto && n === 0) {
         chapterEl.textContent = 'Chapter 1 · The Park & The Guess';
         objectiveEl.textContent = 'Walk to the framed picnic photo or glowing story fragments and press E or INTERACT.';
-      } else if (!state.inspectedPhoto) {
+      } else if (!app.inspectedPhoto) {
         chapterEl.textContent = 'Chapter 2 · Inspecting the Frame';
         objectiveEl.textContent = `Collect fragments (${n}/${FRAGMENTS.length}) and inspect the picnic photo frame.`;
       } else if (n < FRAGMENTS.length) {
@@ -372,106 +388,109 @@
     }
 
     function openDialogue(speaker, text, options) {
-      state.dialogueOpen = true;
-      state.move = { up: false, down: false, left: false, right: false };
+      app.dialogueOpen = true;
+      app.move = { up: false, down: false, left: false, right: false };
       speakerEl.textContent = speaker;
       lineEl.textContent = text;
       choicesEl.innerHTML = '';
 
-      const opts = options && options.length ? options : [{ label: 'Continue', fn: null }];
-      opts.forEach((o) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'primary-btn';
-        b.textContent = o.label;
-        b.addEventListener('click', () => {
+      const opts = options && options.length ? options : [{ label: 'Continue', action: null }];
+      opts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'action-btn';
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
           closeDialogue();
-          if (typeof o.fn === 'function') o.fn();
+          if (typeof opt.action === 'function') opt.action();
         });
-        choicesEl.appendChild(b);
+        choicesEl.appendChild(btn);
       });
 
       dialogueEl.classList.add('open');
-      bannerEl.classList.remove('visible');
+      promptBannerEl.classList.remove('visible');
     }
 
     function closeDialogue() {
-      state.dialogueOpen = false;
+      app.dialogueOpen = false;
       dialogueEl.classList.remove('open');
-      if (!state.ended && state.inspectedPhoto && state.collected.size >= FRAGMENTS.length) {
-        state.ended = true;
-        hud.classList.remove('active');
-        endScreen.classList.remove('hidden');
+      if (!app.ended && app.inspectedPhoto && app.collectedIds.size >= FRAGMENTS.length) {
+        app.ended = true;
+        hudEl.classList.remove('active');
+        endingTextEl.textContent =
+          'You inspected the original picnic photograph and recovered all 6 story fragments—from the wooden spoon and chili tale to the Gemini-headed figure in the background and what the AI represents.';
+        endingEl.classList.add('open');
       }
     }
 
     function triggerInteract() {
-      if (!state.started || state.ended || state.dialogueOpen || !state.activeTarget) return;
-      state.activeTarget.interact();
+      if (!app.started || app.ended || app.dialogueOpen || !app.activeTarget) return;
+      app.activeTarget.interact();
     }
 
-    function startGame() {
-      state.started = true;
-      state.ended = false;
-      state.dialogueOpen = false;
-      state.inspectedPhoto = false;
-      state.collected.clear();
-      state.activeTarget = null;
-      state.move = { up: false, down: false, left: false, right: false };
-      player.x = 0;
-      player.y = 190;
+    function startStory() {
+      app.started = true;
+      app.ended = false;
+      app.dialogueOpen = false;
+      app.inspectedPhoto = false;
+      app.collectedIds.clear();
+      app.activeTarget = null;
+      app.move = { up: false, down: false, left: false, right: false };
+
+      if (typeof app.resetWorld === 'function') app.resetWorld();
+
       dialogueEl.classList.remove('open');
-      endScreen.classList.add('hidden');
-      startScreen.classList.add('hidden');
-      hud.classList.add('active');
+      endingEl.classList.remove('open');
+      startEl.classList.add('hidden');
+      hudEl.classList.add('active');
       updateHud();
     }
 
-    document.getElementById('start-btn').addEventListener('click', startGame);
-    document.getElementById('restart-btn').addEventListener('click', startGame);
-
-    function setDir(dir, on) {
-      if (Object.prototype.hasOwnProperty.call(state.move, dir)) {
-        state.move[dir] = on;
+    function setMove(dir, active) {
+      if (Object.prototype.hasOwnProperty.call(app.move, dir)) {
+        app.move[dir] = active;
       }
     }
 
+    document.getElementById('play').addEventListener('click', startStory);
+    document.getElementById('again').addEventListener('click', startStory);
+
     window.addEventListener('keydown', (e) => {
       const c = e.code;
-      if (c === 'KeyW' || c === 'ArrowUp') setDir('up', true);
-      else if (c === 'KeyS' || c === 'ArrowDown') setDir('down', true);
-      else if (c === 'KeyA' || c === 'ArrowLeft') setDir('left', true);
-      else if (c === 'KeyD' || c === 'ArrowRight') setDir('right', true);
+      if (c === 'KeyW' || c === 'ArrowUp') setMove('up', true);
+      else if (c === 'KeyS' || c === 'ArrowDown') setMove('down', true);
+      else if (c === 'KeyA' || c === 'ArrowLeft') setMove('left', true);
+      else if (c === 'KeyD' || c === 'ArrowRight') setMove('right', true);
       else if (c === 'KeyE') {
-        if (state.dialogueOpen) closeDialogue();
+        if (app.dialogueOpen) closeDialogue();
         else triggerInteract();
-      } else if (c === 'Escape' && state.dialogueOpen) {
+      } else if (c === 'Escape' && app.dialogueOpen) {
         closeDialogue();
       }
     });
 
     window.addEventListener('keyup', (e) => {
       const c = e.code;
-      if (c === 'KeyW' || c === 'ArrowUp') setDir('up', false);
-      if (c === 'KeyS' || c === 'ArrowDown') setDir('down', false);
-      if (c === 'KeyA' || c === 'ArrowLeft') setDir('left', false);
-      if (c === 'KeyD' || c === 'ArrowRight') setDir('right', false);
+      if (c === 'KeyW' || c === 'ArrowUp') setMove('up', false);
+      if (c === 'KeyS' || c === 'ArrowDown') setMove('down', false);
+      if (c === 'KeyA' || c === 'ArrowLeft') setMove('left', false);
+      if (c === 'KeyD' || c === 'ArrowRight') setMove('right', false);
     });
 
     window.addEventListener('blur', () => {
-      state.move = { up: false, down: false, left: false, right: false };
+      app.move = { up: false, down: false, left: false, right: false };
     });
 
-    document.querySelectorAll('.btn-ctrl[data-dir]').forEach((btn) => {
+    document.querySelectorAll('.ctrl-btn[data-dir]').forEach((btn) => {
       const dir = btn.dataset.dir;
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         btn.classList.add('pressed');
-        setDir(dir, true);
+        setMove(dir, true);
       });
       const up = () => {
         btn.classList.remove('pressed');
-        setDir(dir, false);
+        setMove(dir, false);
       };
       btn.addEventListener('pointerup', up);
       btn.addEventListener('pointerleave', up);
@@ -482,188 +501,83 @@
       e.preventDefault();
       triggerInteract();
     });
-
-    const trees = [
-      [-360, -240], [360, -240], [-390, 190], [390, 190],
-      [-430, -20], [430, -20], [-210, -320], [210, -320]
-    ];
-
-    function drawWorld(time) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      ctx.fillStyle = '#3b6639';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.save();
-      ctx.translate(w / 2 - player.x, h / 2 - player.y);
-
-      // Park meadow & path
-      ctx.fillStyle = '#568748';
-      ctx.beginPath();
-      ctx.arc(0, 0, 520, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#c2ad84';
-      ctx.fillRect(-45, -480, 90, 960);
-
-      // Trees
-      for (const [tx, ty] of trees) {
-        ctx.fillStyle = '#5c4028';
-        ctx.fillRect(tx - 10, ty - 8, 20, 28);
-        ctx.fillStyle = '#2f5a34';
-        ctx.beginPath();
-        ctx.arc(tx, ty - 14, 42, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Family Picnic Blanket & Props
-      ctx.fillStyle = '#6c849e';
-      ctx.fillRect(-115, -185, 230, 130);
-      ctx.strokeStyle = '#f2e4c9';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(-115, -185, 230, 130);
-
-      // Picnic basket, food, family, golden retriever
-      ctx.fillStyle = '#9c6b3d';
-      ctx.fillRect(65, -155, 36, 26);
-      ctx.fillStyle = '#d63c3c';
-      ctx.beginPath(); ctx.arc(-20, -135, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ebd4ab';
-      ctx.fillRect(10, -142, 22, 14);
-
-      ctx.fillStyle = '#e8d5c4';
-      ctx.beginPath(); ctx.arc(-55, -135, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#6d7d70';
-      ctx.beginPath(); ctx.arc(45, -135, 16, 0, Math.PI * 2); ctx.fill();
-
-      // Golden retriever
-      ctx.fillStyle = '#e3b152';
-      ctx.fillRect(-95, -100, 44, 22);
-      ctx.beginPath(); ctx.arc(-48, -90, 12, 0, Math.PI * 2); ctx.fill();
-
-      // Gemini-headed figure in background near left tree
-      ctx.fillStyle = '#14171c';
-      ctx.fillRect(-265, -245, 22, 48);
-      ctx.beginPath(); ctx.arc(-254, -258, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#8ab4f8';
-      ctx.beginPath(); ctx.arc(-254, -258, 4, 0, Math.PI * 2); ctx.fill();
-
-      // Framed Picnic Photograph
-      ctx.fillStyle = '#3a2618';
-      ctx.fillRect(photoSpot.x - 46, photoSpot.y - 34, 92, 68);
-      if (photoImg.complete && photoImg.naturalWidth > 0) {
-        ctx.drawImage(photoImg, photoSpot.x - 42, photoSpot.y - 30, 84, 60);
-      } else {
-        ctx.fillStyle = '#d9c39e';
-        ctx.fillRect(photoSpot.x - 42, photoSpot.y - 30, 84, 60);
-      }
-
-      // Story fragment orbs
-      for (const f of FRAGMENTS) {
-        if (state.collected.has(f.id)) continue;
-        const bob = Math.sin(time * 0.004 + f.x) * 4;
-        ctx.fillStyle = f.color;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y + bob, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-
-      // Player
-      ctx.fillStyle = '#2d6cb0';
-      ctx.beginPath();
-      ctx.arc(player.x, player.y, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#fff5d6';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    let lastTime = performance.now();
-    function loop(now) {
-      requestAnimationFrame(loop);
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      if (state.started && !state.ended && !state.dialogueOpen) {
-        let vx = 0;
-        let vy = 0;
-        if (state.move.left) vx -= 1;
-        if (state.move.right) vx += 1;
-        if (state.move.up) vy -= 1;
-        if (state.move.down) vy += 1;
-
-        if (vx !== 0 || vy !== 0) {
-          const len = Math.hypot(vx, vy);
-          player.x += (vx / len) * player.speed * dt;
-          player.y += (vy / len) * player.speed * dt;
-          const dist = Math.hypot(player.x, player.y);
-          if (dist > 440) {
-            player.x = (player.x / dist) * 440;
-            player.y = (player.y / dist) * 440;
-          }
-        }
-
-        let nearest = null;
-        let best = Infinity;
-
-        const dPhoto = Math.hypot(player.x - photoSpot.x, player.y - photoSpot.y);
-        if (dPhoto <= photoSpot.radius && dPhoto < best) {
-          best = dPhoto;
-          nearest = {
-            label: photoSpot.label,
-            interact() {
-              state.inspectedPhoto = true;
-              updateHud();
-              openDialogue(
-                'Framed Picnic Photograph',
-                'You look at the original picnic photograph: the family sharing food, the golden retriever in front, and the Gemini-headed figure near the trees in the background.',
-                [{ label: 'Continue', fn: null }]
-              );
-            }
-          };
-        }
-
-        for (const f of FRAGMENTS) {
-          if (state.collected.has(f.id)) continue;
-          const d = Math.hypot(player.x - f.x, player.y - f.y);
-          if (d <= 52 && d < best) {
-            best = d;
-            nearest = {
-              label: `Collect ${f.title}`,
-              interact() {
-                state.collected.add(f.id);
-                updateHud();
-                openDialogue(
-                  `${f.title} · ${f.speaker}`,
-                  f.text,
-                  [{ label: 'Keep Exploring', fn: null }]
-                );
-              }
-            };
-          }
-        }
-
-        state.activeTarget = nearest;
-        if (nearest) {
-          bannerEl.textContent = `Press E or tap INTERACT: ${nearest.label}`;
-          bannerEl.classList.add('visible');
-        } else {
-          bannerEl.classList.remove('visible');
-        }
-      } else {
-        state.activeTarget = null;
-        bannerEl.classList.remove('visible');
-      }
-
-      drawWorld(now);
-    }
-
-    requestAnimationFrame(loop);
   </script>
-</body>
-</html>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const mount = document.getElementById('game');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xa9c9d1);
+    scene.fog = new THREE.FogExp2(0xa9c9d1, 0.02);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    mount.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xeaf5ff, 0x4f6838, 1.45));
+    const sun = new THREE.DirectionalLight(0xffe4ad, 2.0);
+    sun.position.set(10, 18, 10);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    scene.add(sun);
+
+    const mat = (color, roughness = 0.85, metalness = 0.05) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness });
+
+    function makeMesh(geom, material, x, y, z, rx = 0, ry = 0, rz = 0) {
+      const m = new THREE.Mesh(geom, material);
+      m.position.set(x, y, z);
+      m.rotation.set(rx, ry, rz);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      scene.add(m);
+      return m;
+    }
+
+    const ground = makeMesh(new THREE.CircleGeometry(42, 48), mat(0x5d8c4b, 0.92), 0, -0.05, 0, -Math.PI / 2, 0, 0);
+    ground.castShadow = false;
+    const path = makeMesh(new THREE.PlaneGeometry(5.5, 36), mat(0xc4b087, 0.9), 0, -0.02, 0, -Math.PI / 2, 0, 0);
+    path.castShadow = false;
+
+    const treeCoords = [
+      [-11, -10], [11, -10], [-12, 8], [12, 8],
+      [-15, -1], [15, -1], [-6, -13], [6, -13],
+      [-8, 13], [8, 13]
+    ];
+    const trunkMat = mat(0x5e412b, 0.9);
+    const leafMatA = mat(0x36633d, 0.85);
+    const leafMatB = mat(0x6f9453, 0.85);
+    treeCoords.forEach(([tx, tz], idx) => {
+      makeMesh(new THREE.CylinderGeometry(0.28, 0.45, 3.2, 8), trunkMat, tx, 1.6, tz);
+      makeMesh(new THREE.IcosahedronGeometry(2.0, 1), idx % 2 === 0 ? leafMatA : leafMatB, tx, 4.1, tz);
+    });
+
+    // Family Picnic & Golden Retriever
+    makeMesh(new THREE.BoxGeometry(5.2, 0.08, 3.8), mat(0x6e859e, 0.82), 0, 0.02, -5.5);
+    for (let i = 0; i < 4; i++) {
+      makeMesh(
+        new THREE.BoxGeometry(0.12, 0.09, 3.8),
+        mat(i % 2 === 0 ? 0xf2e4c9 : 0xc95e4c, 0.8),
+        -1.9 + i * 1.25,
+        0.025,
+        -5.5
+      );
+    }
+
+    function createPicnicPerson(shirtColor, hairColor, x, z, scale = 1) {
+      const g = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.65, 5, 10), mat(shirtColor));
+      torso.position.y = 0.85;
+      torso.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), mat(0xdca882));
+      head.position.y = 1.52;
+      head.castShadow = true;
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), mat(hairColor));
+      hair.scale.set(1, 0.55, 1);
+      hair.position
