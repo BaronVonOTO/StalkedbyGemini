@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Picnic Protocol — 3D Story</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101a18;
+      color: #f6f8f4;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+    }
+    #game {
+      position: fixed;
+      inset: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      z-index: 5;
+    }
+    #hud.active {
+      display: flex;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .panel {
+      background: rgba(16, 32, 29, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 11px 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+    #chapter {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: #f5d78b;
+    }
+    #objective {
+      font-size: 14px;
+      margin-top: 3px;
+      max-width: 360px;
+      color: #f4f7f2;
+    }
+    .stats {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #dce9dc;
+      text-align: right;
+    }
+    #prompt-banner {
+      align-self: center;
+      background: rgba(14, 26, 23, 0.92);
+      border: 1px solid rgba(245, 215, 139, 0.65);
+      color: #ffe69c;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      margin-bottom: 8px;
+    }
+    #prompt-banner.visible {
+      opacity: 1;
+    }
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      width: 100%;
+    }
+    #controls-pad {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      width: 100%;
+      pointer-events: none;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: 52px 52px 52px;
+      grid-template-rows: 52px 52px;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .ctrl-btn {
+      pointer-events: auto;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(19, 35, 31, 0.86);
+      color: #ffffff;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      background: #e7c879;
+      color: #18221b;
+    }
+    #btn-up { grid-column: 2; grid-row: 1; }
+    #btn-left { grid-column: 1; grid-row: 2; }
+    #btn-down { grid-column: 2; grid-row: 2; }
+    #btn-right { grid-column: 3; grid-row: 2; }
+    #btn-interact {
+      height: 54px;
+      padding: 0 18px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      background: #e7c879;
+      color: #18221b;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    #dialogue {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      width: min(660px, calc(100% - 28px));
+      background: rgba(19, 36, 31, 0.96);
+      border: 1px solid rgba(245, 215, 139, 0.55);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      z-index: 20;
+      pointer-events: auto;
+    }
+    #dialogue.open {
+      display: block;
+    }
+    #speaker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #f3d48b;
+      font-weight: 800;
+    }
+    #line {
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 8px 0 14px;
+      color: #f6f9f5;
+    }
+    #choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button.action-btn {
+      pointer-events: auto;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #e7c879;
+      color: #1a241c;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 750;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.action-btn:hover {
+      filter: brightness(1.07);
+    }
+
+    #start, #ending {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(rgba(8, 19, 12, 0.72), rgba(8, 19, 12, 0.88));
+      padding: 18px;
+      z-index: 30;
+    }
+    #ending {
+      display: none;
+    }
+    #ending.open {
+      display: grid;
+    }
+    #start.hidden {
+      display: none;
+    }
+    .modal {
+      max-width: 580px;
+      width: 100%;
+      background: rgba(19, 35, 31, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .eyebrow {
+      color: #f3d48b;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .modal h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.05;
+      margin: 8px 0 10px;
+    }
+    .refpic {
+      width: 100%;
+      max-height: 170px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 8px 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .modal p {
+      color: #dde8dc;
+      line-height: 1.5;
+      margin: 0 0 14px;
+      font-size: 14px;
+    }
+    @media (max-width: 600px) {
+      #hud { padding: 10px; }
+      .panel { padding: 8px 11px; }
+      #objective { font-size: 12px; max-width: 210px; }
+      .dpad { grid-template-columns: 46px 46px 46px; grid-template-rows: 46px 46px; }
+      #btn-interact { height: 48px; padding: 0 14px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <div id="hud">
+    <div class="top">
+      <div class="panel">
+        <div id="chapter">Chapter 1 · The Park &amp; The Guess</div>
+        <div id="objective">Explore the park, inspect the framed picnic photo, and collect the 6 story fragments.</div>
+      </div>
+      <div class="panel stats">
+        <div id="frag-count">Fragments: 0 / 6</div>
+        <div id="photo-status">Picnic Photo: Uninspected</div>
+      </div>
+    </div>
+
+    <div>
+      <div id="prompt-banner">Press E or tap INTERACT</div>
+      <div id="controls-pad">
+        <div class="dpad" aria-label="Directional movement pad">
+          <button type="button" class="ctrl-btn" id="btn-up" data-dir="up" aria-label="Move forward">▲</button>
+          <button type="button" class="ctrl-btn" id="btn-left" data-dir="left" aria-label="Move left">◀</button>
+          <button type="button" class="ctrl-btn" id="btn-down" data-dir="down" aria-label="Move backward">▼</button>
+          <button type="button" class="ctrl-btn" id="btn-right" data-dir="right" aria-label="Move right">▶</button>
+        </div>
+        <button type="button" class="ctrl-btn" id="btn-interact" aria-label="Interact">INTERACT</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dialogue" role="dialog" aria-live="polite">
+    <div id="speaker">Story Fragment</div>
+    <div id="line"></div>
+    <div id="choices"></div>
+  </div>
+
+  <div id="start">
+    <div class="modal">
+      <div class="eyebrow">Fernwood Park · 3D Interactive Story</div>
+      <img class="refpic" src="./picnic-reference.webp" alt="Original picnic photograph">
+      <h1>Picnic Protocol</h1>
+      <p>
+        Walk through the sunlit park, visit the family picnic and golden retriever, inspect the framed picnic photograph,
+        and recover all 6 story fragments from the Gemini conversation.
+      </p>
+      <p>
+        <strong>Controls:</strong> WASD or Arrow keys or on-screen arrows to move · Drag canvas to adjust view · E or INTERACT to inspect/collect.
+      </p>
+      <button type="button" class="action-btn" id="play">Start</button>
+    </div>
+  </div>
+
+  <div id="ending">
+    <div class="modal">
+      <div class="eyebrow">Protocol Complete · Fernwood Park</div>
+      <h1>What the Frame Reveals</h1>
+      <p id="endingText">
+        You inspected the picnic photograph and gathered all 6 conversation fragments—from the made-up wooden spoon and chili tale to the Gemini figure in the background and what the AI represents.
+      </p>
+      <button type="button" class="action-btn" id="again">Play Again</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // --- Single Source of Truth Game State ---
+    const state = {
+      started: false,
+      ended: false,
+      dialogueOpen: false,
+      inspectedPhoto: false,
+      collectedIds: new Set(),
+      activeTarget: null,
+      move: { up: false, down: false, left: false, right: false }
+    };
+
+    const FRAGMENT_DATA = [
+      {
+        id: 'spoon-chili',
+        title: 'Fragment 1 · Wooden Spoon & Chili',
+        speaker: 'Conversation Memory · Part 1',
+        text: 'An invented story about a wooden spoon and chili—a vivid, specific detail spun up before any real photo existed.',
+        pos: [-5.5, 0, -3.0],
+        color: 0xf59e0b
+      },
+      {
+        id: 'made-up',
+        title: 'Fragment 2 · Explaining It Was Made Up',
+        speaker: 'Conversation Memory · Part 2',
+        text: 'Gemini explains that the wooden spoon and chili story was made up rather than an actual memory or hidden record.',
+        pos: [5.5, 0, -3.5],
+        color: 0xfb923c
+      },
+      {
+        id: 'stalking-turn',
+        title: 'Fragment 3 · The AI Stalking Turn',
+        speaker: 'Conversation Memory · Part 3',
+        text: 'The conversation takes a stranger turn around AI stalking—asking how something unseen could seem to watch or anticipate a moment.',
+        pos: [-7.5, 0, 4.5],
+        color: 0x38bdf8
+      },
+      {
+        id: 'gemini-figure',
+        title: 'Fragment 4 · The Figure in the Background',
+        speaker: 'Conversation Memory · Part 4',
+        text: 'Requests to put the Gemini-headed figure in the background—standing near the trees behind the sunlit family picnic.',
+        pos: [7.5, 0, 4.0],
+        color: 0xa78bfa
+      },
+      {
+        id: 'photo-discovery',
+        title: 'Fragment 5 · Creating & Finding the Photo',
+        speaker: 'Conversation Memory · Part 5',
+        text: 'Creating and examining the picnic photograph—seeing the family, sandwiches, strawberries, juice, golden retriever, and the background figure.',
+        pos: [0.0, 0, -9.5],
+        color: 0x34d399
+      },
+      {
+        id: 'ai-represents',
+        title: 'Fragment 6 · What the AI Represents',
+        speaker: 'Conversation Memory · Part 6',
+        text: 'The final reflection on what the AI represents: not a stalker in the grass, but a mirror of prompts, curiosity, and human meaning.',
+        pos: [0.0, 0, 8.5],
+        color: 0xf472b6
+      }
+    ];
+
+    // --- DOM Elements ---
+    const mount = document.getElementById('game');
+    const hud = document.getElementById('hud');
+    const chapterEl = document.getElementById('chapter');
+    const objectiveEl = document.getElementById('objective');
+    const fragCountEl = document.getElementById('frag-count');
+    const photoStatusEl = document.getElementById('photo-status');
+    const promptBanner = document.getElementById('prompt-banner');
+    const dialogueEl = document.getElementById('dialogue');
+    const speakerEl = document.getElementById('speaker');
+    const lineEl = document.getElementById('line');
+    const choicesEl = document.getElementById('choices');
+    const startModal = document.getElementById('start');
+    const endingModal = document.getElementById('ending');
+    const endingTextEl = document.getElementById('endingText');
+
+    // --- Three.js Scene,
