@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Picnic Protocol — A Tiny 3D Story</title>
+  <title>Picnic Protocol — Level 1 of 10</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -12,8 +12,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #101a18;
-      color: #fff;
+      background: #090d10;
+      color: #f4ece4;
       font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
       touch-action: none;
     }
@@ -46,36 +46,41 @@
       flex-wrap: wrap;
     }
     .panel {
-      background: rgba(16, 32, 29, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 17, 21, 0.88);
+      border: 1px solid rgba(238, 124, 96, 0.3);
       border-radius: 14px;
       padding: 11px 14px;
       backdrop-filter: blur(8px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.6);
     }
     #chapter {
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       font-size: 11px;
-      color: #f5d78b;
+      color: #f28568;
     }
     #objective {
       font-size: 13px;
       margin-top: 3px;
-      max-width: 360px;
+      max-width: 390px;
+      color: #efe7df;
     }
     .stats {
       font-size: 12px;
       line-height: 1.5;
-      color: #dce9dc;
+      color: #e6dad0;
       text-align: right;
+    }
+    #stalker-alert {
+      color: #ff9c84;
+      font-weight: 700;
     }
     #prompt-banner {
       align-self: center;
-      background: rgba(14, 26, 23, 0.94);
-      border: 1px solid rgba(245, 215, 139, 0.7);
-      color: #ffe69c;
+      background: rgba(20, 11, 13, 0.95);
+      border: 1px solid rgba(242, 133, 104, 0.75);
+      color: #ffd3c7;
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 13px;
@@ -101,9 +106,9 @@
     }
     .ctrl-btn {
       pointer-events: auto;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(19, 35, 31, 0.88);
-      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(16, 21, 25, 0.9);
+      color: #f7efe8;
       border-radius: 12px;
       font-size: 17px;
       font-weight: 800;
@@ -114,8 +119,8 @@
       touch-action: none;
     }
     .ctrl-btn:active, .ctrl-btn.pressed {
-      background: #e7c879;
-      color: #18221b;
+      background: #e37b5f;
+      color: #131011;
     }
     #btn-up { grid-column: 2; grid-row: 1; }
     #btn-left { grid-column: 1; grid-row: 2; }
@@ -126,8 +131,8 @@
       padding: 0 18px;
       font-size: 13px;
       letter-spacing: 0.08em;
-      background: #e7c879;
-      color: #18221b;
+      background: #e37b5f;
+      color: #141010;
     }
     #dialogue {
       display: none;
@@ -136,11 +141,11 @@
       bottom: 20px;
       transform: translateX(-50%);
       width: min(640px, calc(100% - 24px));
-      background: rgba(20, 37, 31, 0.96);
-      border: 1px solid rgba(245, 215, 139, 0.55);
+      background: rgba(15, 18, 22, 0.97);
+      border: 1px solid rgba(242, 133, 104, 0.65);
       border-radius: 18px;
       padding: 18px 20px;
-      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 65px rgba(0, 0, 0, 0.85);
       z-index: 25;
       pointer-events: auto;
     }
@@ -149,7 +154,7 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.14em;
-      color: #f3d48b;
+      color: #f28568;
       font-weight: 800;
     }
     #line {
@@ -160,21 +165,21 @@
     #choices { display: flex; flex-wrap: wrap; gap: 8px; }
     button.action-btn {
       pointer-events: auto;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: #e7c879;
-      color: #1c261d;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: #e37b5f;
+      color: #141010;
       border-radius: 10px;
       padding: 10px 14px;
       font-weight: 750;
       cursor: pointer;
     }
-    button.action-btn:hover { filter: brightness(1.07); }
+    button.action-btn:hover { filter: brightness(1.08); }
     #start, #ending {
       position: fixed;
       inset: 0;
       display: grid;
       place-items: center;
-      background: linear-gradient(rgba(8, 19, 12, 0.65), rgba(8, 19, 12, 0.85));
+      background: linear-gradient(rgba(6, 9, 11, 0.72), rgba(7, 6, 9, 0.92));
       padding: 18px;
       z-index: 30;
     }
@@ -184,11 +189,11 @@
     .modal {
       max-width: 580px;
       width: 100%;
-      background: rgba(19, 35, 31, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 19, 23, 0.98);
+      border: 1px solid rgba(242, 133, 104, 0.35);
       border-radius: 22px;
       padding: 24px;
-      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
       max-height: 92vh;
       overflow-y: auto;
     }
@@ -203,11 +208,11 @@
       object-fit: cover;
       border-radius: 12px;
       margin: 10px 0;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(242, 133, 104, 0.35);
     }
-    .modal p { color: #d9e4d7; line-height: 1.5; font-size: 14px; margin: 0 0 14px; }
+    .modal p { color: #dfd5cc; line-height: 1.5; font-size: 14px; margin: 0 0 14px; }
     .eyebrow {
-      color: #f3d48b;
+      color: #f28568;
       text-transform: uppercase;
       letter-spacing: 0.16em;
       font-size: 11px;
@@ -235,12 +240,13 @@
   <div id="hud">
     <div class="top">
       <div class="panel">
-        <div id="chapter">Chapter 1 · The Park &amp; The Guess</div>
-        <div id="objective">Explore the park, inspect the framed picnic photo, and collect the 6 story fragments.</div>
+        <div id="chapter">Level 1 of 10 · Fernwood Picnic</div>
+        <div id="objective">Evade the stalker, inspect the framed picnic photo, and collect all 6 fragments.</div>
       </div>
       <div class="panel stats">
         <div id="frag-count">Fragments: 0 / 6</div>
         <div id="photo-status">Picnic Photo: Uninspected</div>
+        <div id="stalker-alert">Stalker: Patrol</div>
       </div>
     </div>
     <div>
@@ -265,99 +271,115 @@
 
   <div id="start">
     <div class="modal">
-      <div class="eyebrow">Fernwood Park · 3D Interactive Story</div>
+      <div class="eyebrow">Picnic Protocol · Level 1 of 10</div>
       <img class="refpic" src="./picnic-reference.webp" alt="Picnic scene reference" />
       <h1>Picnic Protocol</h1>
       <p>
-        Walk through the 3D park around the family picnic, golden retriever, trees, and the Gemini-headed figure in the background.
-        Inspect the framed picnic photograph and gather all 6 story fragments to finish.
+        Something with a Gemini emblem on its head is hunting through the dusk park. Inspect the framed picnic photograph and recover all 6 story fragments without letting it catch you.
       </p>
       <p>
-        <strong>Controls:</strong> WASD, Arrow keys, or on-screen arrows to move · Drag to turn view · E or INTERACT to inspect/collect.
+        <strong>Controls:</strong> WASD, Arrow keys, or on-screen arrows to move · Move pointer to turn view (no hold required) · E or INTERACT to inspect/collect.
       </p>
-      <button type="button" class="action-btn" id="play">Start</button>
+      <button type="button" class="action-btn" id="play">Start Level 1</button>
     </div>
   </div>
 
   <div id="ending">
     <div class="modal">
-      <div class="eyebrow">The End · Fernwood Park</div>
-      <h1>What the Frame Reveals</h1>
+      <div class="eyebrow">Level 1 Cleared · 9 Levels Ahead</div>
+      <h1>It Saw You Look</h1>
       <p id="endingText">
-        You inspected the picnic photograph and gathered all 6 conversation fragments—from the wooden spoon and chili tale to the Gemini-headed figure in the background and what the AI represents.
+        You inspected the picnic photograph and recovered all 6 story fragments while surviving the stalker in Level 1.
       </p>
-      <button type="button" class="action-btn" id="again">Play Again</button>
+      <button type="button" class="action-btn" id="again">Replay Level 1</button>
     </div>
   </div>
 
   <script>
-    const FRAGMENTS = [
+    const LEVELS = [
       {
-        id: 'spoon-chili',
-        title: 'Fragment 1 · Wooden Spoon & Chili',
-        speaker: 'Conversation Memory · 1',
-        text: 'An invented story about a wooden spoon and chili—a vivid detail made up before any real photograph existed.',
-        pos: [-5.5, 0, -3.0],
-        color: 0xf59e0b
-      },
-      {
-        id: 'made-up',
-        title: 'Fragment 2 · Explaining It Was Made Up',
-        speaker: 'Conversation Memory · 2',
-        text: 'Gemini explains that the wooden spoon and chili story was made up rather than recalled from an actual picnic.',
-        pos: [5.5, 0, -3.5],
-        color: 0xfb923c
-      },
-      {
-        id: 'stalking-turn',
-        title: 'Fragment 3 · The AI Stalking Turn',
-        speaker: 'Conversation Memory · 3',
-        text: 'The conversation turns into stranger territory around AI stalking—asking how something unseen could seem to watch.',
-        pos: [-7.5, 0, 4.5],
-        color: 0x38bdf8
-      },
-      {
-        id: 'gemini-figure',
-        title: 'Fragment 4 · The Figure in the Background',
-        speaker: 'Conversation Memory · 4',
-        text: 'Requests to place a Gemini-headed figure in the background near the trees behind the sunlit family picnic.',
-        pos: [7.5, 0, 4.0],
-        color: 0xa78bfa
-      },
-      {
-        id: 'photo-discovery',
-        title: 'Fragment 5 · Creating & Finding the Photo',
-        speaker: 'Conversation Memory · 5',
-        text: 'Creating and inspecting the picnic photograph—seeing the family, sandwiches, strawberries, juice, golden retriever, and background figure.',
-        pos: [0.0, 0, -9.5],
-        color: 0x34d399
-      },
-      {
-        id: 'ai-represents',
-        title: 'Fragment 6 · What the AI Represents',
-        speaker: 'Conversation Memory · 6',
-        text: 'The final conversation about what the AI represents: a reflection of prompts, curiosity, and human meaning.',
-        pos: [0.0, 0, 8.5],
-        color: 0xf472b6
+        levelNumber: 1,
+        name: 'Fernwood Picnic',
+        stalkerSpeed: 3.1,
+        huntRange: 10.5,
+        catchRange: 1.45,
+        fragments: [
+          {
+            id: 'spoon-chili',
+            title: 'Fragment 1 · Wooden Spoon & Chili',
+            speaker: 'Conversation Memory · 1',
+            text: 'An invented story about a wooden spoon and chili—specific enough to sound real before any photo existed.',
+            pos: [-5.5, 0, -3.0],
+            color: 0xf59e0b
+          },
+          {
+            id: 'made-up',
+            title: 'Fragment 2 · Explaining It Was Made Up',
+            speaker: 'Conversation Memory · 2',
+            text: 'Gemini explains that the wooden spoon and chili tale was made up rather than recalled from reality.',
+            pos: [5.5, 0, -3.5],
+            color: 0xf97316
+          },
+          {
+            id: 'stalking-turn',
+            title: 'Fragment 3 · The AI Stalking Turn',
+            speaker: 'Conversation Memory · 3',
+            text: 'The conversation turns into stranger territory around AI stalking—asking how something unseen could seem to watch.',
+            pos: [-7.5, 0, 4.5],
+            color: 0xef4444
+          },
+          {
+            id: 'gemini-figure',
+            title: 'Fragment 4 · Figure in the Background',
+            speaker: 'Conversation Memory · 4',
+            text: 'Requests to place a Gemini-headed figure in the background near the tree line while the picnic goes on.',
+            pos: [7.5, 0, 4.0],
+            color: 0xa78bfa
+          },
+          {
+            id: 'photo-discovery',
+            title: 'Fragment 5 · Creating & Finding the Photo',
+            speaker: 'Conversation Memory · 5',
+            text: 'Creating and inspecting the picnic photograph—the family, sandwiches, strawberries, golden retriever, and the figure by the tree.',
+            pos: [0.0, 0, -9.5],
+            color: 0x34d399
+          },
+          {
+            id: 'ai-represents',
+            title: 'Fragment 6 · What the AI Represents',
+            speaker: 'Conversation Memory · 6',
+            text: 'The final reflection on what the AI represents: a mirror shaped by human prompts, projection, and uncanny coincidence.',
+            pos: [0.0, 0, 8.5],
+            color: 0xf472b6
+          }
+        ]
       }
+      // Levels 2–10 can be added here as distinct maps, stalker speeds, and story beats.
     ];
 
     const app = {
+      levelIndex: 0,
       started: false,
       ended: false,
       dialogueOpen: false,
       inspectedPhoto: false,
+      caughtCount: 0,
       collectedIds: new Set(),
       activeTarget: null,
       move: { up: false, down: false, left: false, right: false },
       resetWorld: null
     };
 
+    function currentLevel() {
+      return LEVELS[app.levelIndex] || LEVELS[0];
+    }
+
     const hudEl = document.getElementById('hud');
     const chapterEl = document.getElementById('chapter');
     const objectiveEl = document.getElementById('objective');
     const fragCountEl = document.getElementById('frag-count');
     const photoStatusEl = document.getElementById('photo-status');
+    const stalkerAlertEl = document.getElementById('stalker-alert');
     const promptBannerEl = document.getElementById('prompt-banner');
     const dialogueEl = document.getElementById('dialogue');
     const speakerEl = document.getElementById('speaker');
@@ -368,22 +390,21 @@
     const endingTextEl = document.getElementById('endingText');
 
     function updateHud() {
+      const lvl = currentLevel();
+      const total = lvl.fragments.length;
       const n = app.collectedIds.size;
-      fragCountEl.textContent = `Fragments: ${n} / ${FRAGMENTS.length}`;
+      fragCountEl.textContent = `Fragments: ${n} / ${total}`;
       photoStatusEl.textContent = app.inspectedPhoto ? 'Picnic Photo: Inspected ✓' : 'Picnic Photo: Uninspected';
+      chapterEl.textContent = `Level ${lvl.levelNumber} of 10 · ${lvl.name}`;
 
       if (!app.inspectedPhoto && n === 0) {
-        chapterEl.textContent = 'Chapter 1 · The Park & The Guess';
-        objectiveEl.textContent = 'Walk to the framed picnic photo or glowing story fragments and press E or INTERACT.';
+        objectiveEl.textContent = 'Avoid the stalker, inspect the framed picnic photo, and collect all 6 fragments.';
       } else if (!app.inspectedPhoto) {
-        chapterEl.textContent = 'Chapter 2 · Inspecting the Frame';
-        objectiveEl.textContent = `Collect fragments (${n}/${FRAGMENTS.length}) and inspect the picnic photo frame.`;
-      } else if (n < FRAGMENTS.length) {
-        chapterEl.textContent = 'Chapter 3 · Recovering the Conversation';
-        objectiveEl.textContent = `Collect all 6 story fragments (${n}/${FRAGMENTS.length} found).`;
+        objectiveEl.textContent = `Fragments ${n}/${total} collected — inspect the framed picnic photo while evading the stalker.`;
+      } else if (n < total) {
+        objectiveEl.textContent = `Recover all 6 fragments (${n}/${total} found) without getting caught.`;
       } else {
-        chapterEl.textContent = 'Chapter 4 · What It Represents';
-        objectiveEl.textContent = 'All discoveries complete!';
+        objectiveEl.textContent = 'Level 1 complete!';
       }
     }
 
@@ -414,11 +435,12 @@
     function closeDialogue() {
       app.dialogueOpen = false;
       dialogueEl.classList.remove('open');
-      if (!app.ended && app.inspectedPhoto && app.collectedIds.size >= FRAGMENTS.length) {
+      const total = currentLevel().fragments.length;
+      if (!app.ended && app.inspectedPhoto && app.collectedIds.size >= total) {
         app.ended = true;
         hudEl.classList.remove('active');
         endingTextEl.textContent =
-          'You inspected the original picnic photograph and recovered all 6 story fragments—from the wooden spoon and chili tale to the Gemini-headed figure in the background and what the AI represents.';
+          `You completed Level 1 (${currentLevel().name}) with ${app.caughtCount} stalker close-calls—inspecting the picnic photograph and recovering all 6 fragments. Levels 2–10 are queued next in the architecture.`;
         endingEl.classList.add('open');
       }
     }
@@ -428,11 +450,13 @@
       app.activeTarget.interact();
     }
 
-    function startStory() {
+    function loadLevel(index) {
+      app.levelIndex = Math.max(0, Math.min(index, LEVELS.length - 1));
       app.started = true;
       app.ended = false;
       app.dialogueOpen = false;
       app.inspectedPhoto = false;
+      app.caughtCount = 0;
       app.collectedIds.clear();
       app.activeTarget = null;
       app.move = { up: false, down: false, left: false, right: false };
@@ -452,8 +476,8 @@
       }
     }
 
-    document.getElementById('play').addEventListener('click', startStory);
-    document.getElementById('again').addEventListener('click', startStory);
+    document.getElementById('play').addEventListener('click', () => loadLevel(0));
+    document.getElementById('again').addEventListener('click', () => loadLevel(0));
 
     window.addEventListener('keydown', (e) => {
       const c = e.code;
@@ -508,8 +532,8 @@
 
     const mount = document.getElementById('game');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xa9c9d1);
-    scene.fog = new THREE.FogExp2(0xa9c9d1, 0.02);
+    scene.background = new THREE.Color(0x131b20);
+    scene.fog = new THREE.FogExp2(0x131b20, 0.038);
 
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -520,12 +544,15 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     mount.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xeaf5ff, 0x4f6838, 1.45));
-    const sun = new THREE.DirectionalLight(0xffe4ad, 2.0);
-    sun.position.set(10, 18, 10);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    scene.add(sun);
+    scene.add(new THREE.HemisphereLight(0x697f96, 0x1a2419, 0.9));
+    const moonLight = new THREE.DirectionalLight(0xffb085, 1.3);
+    moonLight.position.set(10, 16, 10);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+    scene.add(moonLight);
+
+    const stalkerLight = new THREE.PointLight(0xff5238, 1.7, 11);
+    scene.add(stalkerLight);
 
     const mat = (color, roughness = 0.85, metalness = 0.05) =>
       new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -540,9 +567,10 @@
       return m;
     }
 
-    const ground = makeMesh(new THREE.CircleGeometry(42, 48), mat(0x5d8c4b, 0.92), 0, -0.05, 0, -Math.PI / 2, 0, 0);
+    // Park Ground, Path & Trees
+    const ground = makeMesh(new THREE.CircleGeometry(42, 48), mat(0x2c4428, 0.94), 0, -0.05, 0, -Math.PI / 2, 0, 0);
     ground.castShadow = false;
-    const path = makeMesh(new THREE.PlaneGeometry(5.5, 36), mat(0xc4b087, 0.9), 0, -0.02, 0, -Math.PI / 2, 0, 0);
+    const path = makeMesh(new THREE.PlaneGeometry(5.5, 36), mat(0x665946, 0.92), 0, -0.02, 0, -Math.PI / 2, 0, 0);
     path.castShadow = false;
 
     const treeCoords = [
@@ -550,20 +578,20 @@
       [-15, -1], [15, -1], [-6, -13], [6, -13],
       [-8, 13], [8, 13]
     ];
-    const trunkMat = mat(0x5e412b, 0.9);
-    const leafMatA = mat(0x36633d, 0.85);
-    const leafMatB = mat(0x6f9453, 0.85);
+    const trunkMat = mat(0x2c1f16, 0.92);
+    const leafMatA = mat(0x182e1f, 0.9);
+    const leafMatB = mat(0x324829, 0.9);
     treeCoords.forEach(([tx, tz], idx) => {
       makeMesh(new THREE.CylinderGeometry(0.28, 0.45, 3.2, 8), trunkMat, tx, 1.6, tz);
       makeMesh(new THREE.IcosahedronGeometry(2.0, 1), idx % 2 === 0 ? leafMatA : leafMatB, tx, 4.1, tz);
     });
 
     // Family Picnic & Golden Retriever
-    makeMesh(new THREE.BoxGeometry(5.2, 0.08, 3.8), mat(0x6e859e, 0.82), 0, 0.02, -5.5);
+    makeMesh(new THREE.BoxGeometry(5.2, 0.08, 3.8), mat(0x47596e, 0.85), 0, 0.02, -5.5);
     for (let i = 0; i < 4; i++) {
       makeMesh(
         new THREE.BoxGeometry(0.12, 0.09, 3.8),
-        mat(i % 2 === 0 ? 0xf2e4c9 : 0xc95e4c, 0.8),
+        mat(i % 2 === 0 ? 0xd8c8ae : 0x9e3d31, 0.82),
         -1.9 + i * 1.25,
         0.025,
         -5.5
@@ -575,7 +603,7 @@
       const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.65, 5, 10), mat(shirtColor));
       torso.position.y = 0.85;
       torso.castShadow = true;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), mat(0xdca882));
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), mat(0xc7926e));
       head.position.y = 1.52;
       head.castShadow = true;
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), mat(hairColor));
@@ -588,59 +616,58 @@
       return g;
     }
 
-    createPicnicPerson(0xe8d5c4, 0x6d4b38, -1.3, -5.8, 1.0);
-    createPicnicPerson(0x6d7d70, 0x473126, 1.4, -5.7, 1.04);
-    createPicnicPerson(0x7ca0c7, 0x6b432b, -0.1, -4.8, 0.78);
+    createPicnicPerson(0xc7b3a2, 0x523728, -1.3, -5.8, 1.0);
+    createPicnicPerson(0x4f5c52, 0x33221a, 1.4, -5.7, 1.04);
+    createPicnicPerson(0x5b7896, 0x4f311f, -0.1, -4.8, 0.78);
 
-    makeMesh(new THREE.BoxGeometry(1.05, 0.65, 0.75), mat(0x9e6c3f, 0.78), 1.8, 0.36, -4.6);
-    makeMesh(new THREE.TorusGeometry(0.42, 0.06, 8, 20, Math.PI), mat(0x754b28, 0.8), 1.8, 0.7, -4.6, 0, 0, Math.PI);
-    makeMesh(new THREE.CylinderGeometry(0.14, 0.16, 0.55, 14), mat(0xf3b838, 0.35), 0.7, 0.32, -5.2);
-    makeMesh(new THREE.BoxGeometry(0.38, 0.14, 0.38), mat(0xebd4ab, 0.75), -0.4, 0.14, -5.1, 0, 0.25, 0);
-    makeMesh(new THREE.SphereGeometry(0.14, 12, 10), mat(0xd63c3c, 0.55), -0.9, 0.16, -4.9);
+    makeMesh(new THREE.BoxGeometry(1.05, 0.65, 0.75), mat(0x78502c, 0.82), 1.8, 0.36, -4.6);
+    makeMesh(new THREE.TorusGeometry(0.42, 0.06, 8, 20, Math.PI), mat(0x54351c, 0.85), 1.8, 0.7, -4.6, 0, 0, Math.PI);
+    makeMesh(new THREE.CylinderGeometry(0.14, 0.16, 0.55, 14), mat(0xc99326, 0.4), 0.7, 0.32, -5.2);
+    makeMesh(new THREE.BoxGeometry(0.38, 0.14, 0.38), mat(0xc9b48d, 0.8), -0.4, 0.14, -5.1, 0, 0.25, 0);
+    makeMesh(new THREE.SphereGeometry(0.14, 12, 10), mat(0xa82828, 0.6), -0.9, 0.16, -4.9);
 
     const dogGroup = new THREE.Group();
-    const dogBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 1.15), mat(0xe3b152, 0.75));
+    const dogBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 1.15), mat(0xc4933b, 0.8));
     dogBody.position.y = 0.45;
     dogBody.castShadow = true;
-    const dogHead = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.4, 0.48), mat(0xebb95b, 0.75));
+    const dogHead = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.4, 0.48), mat(0xcf9e44, 0.8));
     dogHead.position.set(0, 0.74, 0.62);
     dogHead.castShadow = true;
-    const dogSnout = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.3), mat(0xdca746, 0.8));
+    const dogSnout = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.3), mat(0xbd8b33, 0.85));
     dogSnout.position.set(0, 0.66, 0.92);
     dogGroup.add(dogBody, dogHead, dogSnout);
     dogGroup.position.set(-2.1, 0.04, -4.3);
     dogGroup.rotation.y = 0.55;
     scene.add(dogGroup);
 
-    // Gemini-Headed Figure in the Background near the Left Tree
-    const bgFigure = new THREE.Group();
-    const bgBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.85, 5, 10), mat(0x14171c, 0.7));
-    bgBody.position.y = 0.95;
-    bgBody.castShadow = true;
-    const bgHeadDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 24), mat(0x111317, 0.4));
-    bgHeadDisc.rotation.x = Math.PI / 2;
-    bgHeadDisc.position.set(0, 1.78, 0);
-    bgHeadDisc.castShadow = true;
-    const sparkle = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.14, 0),
-      new THREE.MeshBasicMaterial({ color: 0x8ab4f8 })
+    // Stalker (Gemini-Headed Figure)
+    const stalker = new THREE.Group();
+    const sBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.9, 5, 10), mat(0x090b0e, 0.7));
+    sBody.position.y = 0.98;
+    sBody.castShadow = true;
+    const sHeadDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 24), mat(0x07080b, 0.35));
+    sHeadDisc.rotation.x = Math.PI / 2;
+    sHeadDisc.position.set(0, 1.84, 0);
+    sHeadDisc.castShadow = true;
+    const sSparkle = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.16, 0),
+      new THREE.MeshBasicMaterial({ color: 0xff6b52 })
     );
-    sparkle.scale.set(1.2, 1.2, 0.35);
-    sparkle.position.set(0, 1.84, 0.07);
-    bgFigure.add(bgBody, bgHeadDisc, sparkle);
-    bgFigure.position.set(-9.2, 0, -8.6);
-    bgFigure.rotation.y = 0.5;
-    scene.add(bgFigure);
+    sSparkle.scale.set(1.25, 1.25, 0.35);
+    sSparkle.position.set(0, 1.9, 0.08);
+    stalker.add(sBody, sHeadDisc, sSparkle);
+    stalker.position.set(-9.2, 0, -8.6);
+    scene.add(stalker);
 
     // 3D Framed Original Photograph (./picnic-reference.webp)
     const frameGroup = new THREE.Group();
-    const postLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), mat(0x4b3423, 0.8));
+    const postLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), mat(0x362316, 0.85));
     postLeft.position.set(-1.05, 0.88, 0);
     postLeft.castShadow = true;
-    const postRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), mat(0x4b3423, 0.8));
+    const postRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), mat(0x362316, 0.85));
     postRight.position.set(1.05, 0.88, 0);
     postRight.castShadow = true;
-    const frameBorder = new THREE.Mesh(new THREE.BoxGeometry(2.44, 1.74, 0.14), mat(0x3a2618, 0.65));
+    const frameBorder = new THREE.Mesh(new THREE.BoxGeometry(2.44, 1.74, 0.14), mat(0x26180f, 0.7));
     frameBorder.position.set(0, 1.55, 0);
     frameBorder.castShadow = true;
 
@@ -662,7 +689,7 @@
       },
       undefined,
       () => {
-        photoMaterial.color.setHex(0xd9c39e);
+        photoMaterial.color.setHex(0xb89f7c);
       }
     );
 
@@ -673,19 +700,26 @@
 
     // Player Character
     const player = new THREE.Group();
-    const pBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.72, 5, 10), mat(0x2d6cb0, 0.7));
+    const pBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.72, 5, 10), mat(0x28568a, 0.75));
     pBody.position.y = 0.88;
     pBody.castShadow = true;
-    const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 14), mat(0xf2cfa9, 0.75));
+    const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 14), mat(0xdcb894, 0.8));
     pHead.position.y = 1.56;
     pHead.castShadow = true;
     player.add(pBody, pHead);
     player.position.set(0, 0, 5.5);
     scene.add(player);
 
-    // Interactables
-    const interactables = [
-      {
+    // Interactables (Photo + Level Fragments)
+    const interactables = [];
+    const fragmentMeshes = [];
+
+    function rebuildLevelInteractables() {
+      for (const m of fragmentMeshes) scene.remove(m);
+      fragmentMeshes.length = 0;
+      interactables.length = 0;
+
+      interactables.push({
         id: 'photo-frame',
         isFragment: false,
         label: 'Inspect Picnic Photograph',
@@ -696,78 +730,80 @@
           updateHud();
           openDialogue(
             'Framed Picnic Photograph',
-            'You examine the original picnic photograph up close: the family sharing sandwiches and strawberries, the golden retriever in front, and the Gemini-headed figure standing near the tree in the background.',
+            'You look closely at the picnic photograph: the family on the blanket, the golden retriever in front, and the Gemini-headed figure watching near the tree behind them.',
             [{ label: 'Continue', action: null }]
           );
         }
-      }
-    ];
-
-    for (const frag of FRAGMENTS) {
-      const orb = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.36, 0),
-        new THREE.MeshStandardMaterial({
-          color: frag.color,
-          emissive: frag.color,
-          emissiveIntensity: 0.35,
-          roughness: 0.25
-        })
-      );
-      orb.position.set(frag.pos[0], 0.9, frag.pos[2]);
-      orb.castShadow = true;
-      scene.add(orb);
-
-      interactables.push({
-        id: frag.id,
-        isFragment: true,
-        mesh: orb,
-        label: `Collect ${frag.title}`,
-        position: new THREE.Vector3(frag.pos[0], 0, frag.pos[2]),
-        radius: 2.8,
-        interact() {
-          app.collectedIds.add(frag.id);
-          orb.visible = false;
-          updateHud();
-          openDialogue(
-            `${frag.title} · ${frag.speaker}`,
-            frag.text,
-            [{ label: 'Keep Exploring', action: null }]
-          );
-        }
       });
+
+      for (const frag of currentLevel().fragments) {
+        const orb = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.36, 0),
+          new THREE.MeshStandardMaterial({
+            color: frag.color,
+            emissive: frag.color,
+            emissiveIntensity: 0.45,
+            roughness: 0.25
+          })
+        );
+        orb.position.set(frag.pos[0], 0.9, frag.pos[2]);
+        orb.castShadow = true;
+        scene.add(orb);
+        fragmentMeshes.push(orb);
+
+        interactables.push({
+          id: frag.id,
+          isFragment: true,
+          mesh: orb,
+          label: `Collect ${frag.title}`,
+          position: new THREE.Vector3(frag.pos[0], 0, frag.pos[2]),
+          radius: 2.8,
+          interact() {
+            app.collectedIds.add(frag.id);
+            orb.visible = false;
+            updateHud();
+            openDialogue(
+              `${frag.title} · ${frag.speaker}`,
+              frag.text,
+              [{ label: 'Keep Moving', action: null }]
+            );
+          }
+        });
+      }
     }
 
+    const patrolPoints = [
+      new THREE.Vector3(-9.2, 0, -8.6),
+      new THREE.Vector3(7.8, 0, -8.2),
+      new THREE.Vector3(8.4, 0, 6.5),
+      new THREE.Vector3(-8.6, 0, 6.2)
+    ];
+    let patrolIndex = 0;
     let cameraYawOffset = 0;
-    let dragging = false;
-    let lastPointerX = 0;
+    let lastX = null;
 
     app.resetWorld = () => {
-      for (const item of interactables) {
-        if (item.mesh) item.mesh.visible = true;
-      }
+      rebuildLevelInteractables();
       player.position.set(0, 0, 5.5);
       player.rotation.y = Math.PI;
+      stalker.position.copy(patrolPoints[0]);
+      patrolIndex = 1;
       cameraYawOffset = 0;
+      lastX = null;
+      stalkerAlertEl.textContent = 'Stalker: Patrol';
     };
 
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      lastPointerX = e.clientX;
-    });
-
+    // Free pointer look (no mouse button hold required)
     window.addEventListener('pointermove', (e) => {
-      if (!dragging || app.dialogueOpen) return;
-      const dx = e.clientX - lastPointerX;
-      lastPointerX = e.clientX;
-      cameraYawOffset -= dx * 0.005;
-    });
-
-    window.addEventListener('pointerup', () => {
-      dragging = false;
-    });
-
-    window.addEventListener('blur', () => {
-      dragging = false;
+      if (!app.started || app.ended || app.dialogueOpen) {
+        lastX = e.clientX;
+        return;
+      }
+      if (lastX !== null) {
+        const dx = e.clientX - lastX;
+        cameraYawOffset -= dx * 0.0045;
+      }
+      lastX = e.clientX;
     });
 
     window.addEventListener('resize', () => {
@@ -777,13 +813,16 @@
     });
 
     const clock = new THREE.Clock();
-    const MOVE_SPEED = 6.5;
+    const PLAYER_SPEED = 6.6;
     const PARK_LIMIT = 17.5;
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
+
+      stalkerLight.position.set(stalker.position.x, 2.2, stalker.position.z);
+      stalkerLight.intensity = 1.4 + Math.sin(elapsed * 4.5) * 0.4;
 
       for (const item of interactables) {
         if (item.mesh && item.mesh.visible) {
@@ -793,6 +832,9 @@
       }
 
       if (app.started && !app.ended && !app.dialogueOpen) {
+        const lvl = currentLevel();
+
+        // Player movement
         let forwardInput = 0;
         let rightInput = 0;
         if (app.move.up) forwardInput += 1;
@@ -809,7 +851,7 @@
             .addScaledVector(rightVec, rightInput)
             .normalize();
 
-          player.position.addScaledVector(moveVec, MOVE_SPEED * dt);
+          player.position.addScaledVector(moveVec, PLAYER_SPEED * dt);
 
           const distFromCenter = Math.hypot(player.position.x, player.position.z);
           if (distFromCenter > PARK_LIMIT) {
@@ -821,6 +863,46 @@
           player.rotation.y = Math.atan2(moveVec.x, moveVec.z);
         }
 
+        // Stalker AI (Hunt if within huntRange, otherwise patrol)
+        const toPlayerX = player.position.x - stalker.position.x;
+        const toPlayerZ = player.position.z - stalker.position.z;
+        const distToPlayer = Math.hypot(toPlayerX, toPlayerZ);
+
+        if (distToPlayer <= lvl.huntRange) {
+          stalkerAlertEl.textContent = 'Stalker: HUNTING';
+          if (distToPlayer > 0.01) {
+            const speed = lvl.stalkerSpeed * 1.15;
+            stalker.position.x += (toPlayerX / distToPlayer) * speed * dt;
+            stalker.position.z += (toPlayerZ / distToPlayer) * speed * dt;
+            stalker.rotation.y = Math.atan2(toPlayerX, toPlayerZ);
+          }
+          if (distToPlayer <= lvl.catchRange) {
+            app.caughtCount += 1;
+            app.move = { up: false, down: false, left: false, right: false };
+            player.position.set(0, 0, 5.5);
+            stalker.position.copy(patrolPoints[0]);
+            openDialogue(
+              'Stalker Encounter',
+              'The Gemini-headed figure steps right behind you in the dusk. You break away near the park path—resetting to safety while keeping your progress.',
+              [{ label: 'Keep Running', action: null }]
+            );
+          }
+        } else {
+          stalkerAlertEl.textContent = 'Stalker: Patrol';
+          const targetPt = patrolPoints[patrolIndex];
+          const dx = targetPt.x - stalker.position.x;
+          const dz = targetPt.z - stalker.position.z;
+          const dPt = Math.hypot(dx, dz);
+          if (dPt < 0.5) {
+            patrolIndex = (patrolIndex + 1) % patrolPoints.length;
+          } else {
+            stalker.position.x += (dx / dPt) * lvl.stalkerSpeed * dt;
+            stalker.position.z += (dz / dPt) * lvl.stalkerSpeed * dt;
+            stalker.rotation.y = Math.atan2(dx, dz);
+          }
+        }
+
+        // Nearest interactable detection
         let nearest = null;
         let bestDist = Infinity;
         for (const item of interactables) {
